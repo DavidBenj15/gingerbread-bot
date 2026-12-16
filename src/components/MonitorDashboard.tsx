@@ -450,26 +450,23 @@ function StatusHero({
       className="flex w-full flex-col items-center text-center"
     >
       <h1 className="font-display text-xs font-medium tracking-[0.04em] text-[#8b96a8]">
-        gingerbread pants monitor
+        gingerbread pants status:
       </h1>
 
       <div
-        className={`mt-[18px] w-full max-w-[420px] rounded-none border px-6 py-3.5 ${
+        className={`mt-[18px] w-full max-w-[420px] rounded-none border px-6 py-4 ${
           status.available
             ? "border-[#2b6461] bg-[#0b2529]"
-            : "border-[#2c3b57] bg-[#0a1324]"
+            : "border-[#1c2840] bg-[#0a1324]"
         }`}
       >
         <p className="m-0 leading-[1.2]">
-          <span className="mb-1.5 block font-text text-sm font-normal tracking-[0.02em] text-[#8b96a8]">
-            status
-          </span>
           <span
             className={`font-display text-2xl font-semibold sm:text-[30px] ${
               status.available ? "text-[#e9fbf3]" : "text-[#eef2f6]"
             }`}
           >
-            {status.available ? "available" : "unavailable :("}
+            {status.available ? "IN STOCK" : "out of stock"}
           </span>
         </p>
 
@@ -517,7 +514,7 @@ function StatusHero({
 
         <div className="flex items-center justify-between gap-3 px-3.5 py-2.5">
           <span className="shrink-0 font-text text-[10px] tracking-[0.04em] text-[#556070]">
-            target
+            item
           </span>
           <a
             href={PRODUCT_URL}
@@ -1022,7 +1019,7 @@ export function MonitorDashboard() {
         className="flex w-full flex-col items-center text-center"
       >
         <h1 className="font-display text-xs font-medium tracking-[0.04em] text-[#8b96a8]">
-          gingerbread pants monitor
+          gingerbread pants status:
         </h1>
         <p className="mt-5 font-text text-xs text-[#556070]">
           loading status...
@@ -1038,7 +1035,7 @@ export function MonitorDashboard() {
         className="flex w-full flex-col items-center text-center"
       >
         <h1 className="font-display text-xs font-medium tracking-[0.04em] text-[#8b96a8]">
-          gingerbread pants monitor
+          gingerbread pants status:
         </h1>
         <div className="mt-[18px] w-full max-w-[420px] rounded-none border border-[#3a3348] bg-[#1f1c2a] px-5 py-4">
           <p className="font-text text-xs font-semibold text-[#f3e7d3]">
