@@ -9,12 +9,12 @@
 
 @layer base {
   html {
-    color-scheme: light;
+    color-scheme: dark;
   }
 
   body {
     font-family: var(--font-sans);
-    background-color: #fafaf9;
-    color: #1c1917;
+    background-color: #020617;
+    color: #f1f5f9;
   }
 }
