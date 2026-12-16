@@ -149,9 +149,9 @@ const LOG_ROW_STYLES: Record<
   { row: string; status: string; badge: string }
 > = {
   green: {
-    row: "border-b-[#1b4738] bg-[#0b231b]",
-    status: "text-[#96dfc2]",
-    badge: "border-[#1b4738] bg-[#0f2e24] text-[#96dfc2]",
+    row: "border-b-[#1a4547] bg-[#0d2a2e]",
+    status: "text-[#e3f7ee]",
+    badge: "border-[#2b6461] bg-[#0b2529] text-[#e3f7ee]",
   },
   gray: {
     row: "border-b-[#18233a] bg-[#0a1324]",
@@ -159,9 +159,9 @@ const LOG_ROW_STYLES: Record<
     badge: "border-[#2c3b57] bg-[#0f1a2e] text-[#9aa5b5]",
   },
   amber: {
-    row: "border-b-[#463218] bg-[#1f160a]",
-    status: "text-[#dfb982]",
-    badge: "border-[#463218] bg-[#2a1f0f] text-[#dfb982]",
+    row: "border-b-[#3a3348] bg-[#262232]",
+    status: "text-[#f3e7d3]",
+    badge: "border-[#4a4058] bg-[#201c2b] text-[#f3e7d3]",
   },
 };
 
@@ -456,7 +456,7 @@ function StatusHero({
       <div
         className={`mt-[18px] w-full max-w-[420px] rounded-none border px-6 py-3.5 ${
           status.available
-            ? "border-[#1d4d3e] bg-[#081d17]"
+            ? "border-[#2b6461] bg-[#0b2529]"
             : "border-[#2c3b57] bg-[#0a1324]"
         }`}
       >
@@ -466,7 +466,7 @@ function StatusHero({
           </span>
           <span
             className={`font-mono text-2xl font-semibold tracking-[0.04em] sm:text-[30px] ${
-              status.available ? "text-[#96dfc2]" : "text-[#eef2f6]"
+              status.available ? "text-[#e9fbf3]" : "text-[#eef2f6]"
             }`}
           >
             {status.available ? "AVAILABLE" : "UNAVAILABLE :("}
@@ -474,7 +474,7 @@ function StatusHero({
         </p>
 
         {status.available ? (
-          <div className="mt-2.5 border-t border-[#1d4d3e] pt-2.5 font-mono text-[11px] tracking-[0.04em] text-[#96dfc2] tabular-nums">
+          <div className="mt-2.5 border-t border-[#1f4a4a] pt-2.5 font-mono text-[11px] tracking-[0.04em] text-[#e3f7ee] tabular-nums">
             <span>
               RESTOCK DETECTED:{" "}
               {status.restockedSizes.length > 0
@@ -1040,8 +1040,8 @@ export function MonitorDashboard() {
         <h1 className="font-mono text-xs font-medium tracking-[0.16em] uppercase text-[#8b96a8]">
           gingerbread pants monitor
         </h1>
-        <div className="mt-[18px] w-full max-w-[420px] rounded-none border border-[#4a3519] bg-[#1c150b] px-5 py-4">
-          <p className="font-mono text-xs font-semibold tracking-[0.06em] uppercase text-[#dfb982]">
+        <div className="mt-[18px] w-full max-w-[420px] rounded-none border border-[#3a3348] bg-[#1f1c2a] px-5 py-4">
+          <p className="font-mono text-xs font-semibold tracking-[0.06em] uppercase text-[#f3e7d3]">
             unable to load monitor status
           </p>
           <p className="mt-1.5 font-mono text-[11px] text-[#8b96a8]">
@@ -1148,7 +1148,7 @@ export function MonitorDashboard() {
                     checkLogPanel.nextCursor !== null ? (
                       <div className="flex flex-col items-center gap-2">
                         {checkLogPanel.loadMoreState.kind === "error" ? (
-                          <p className="font-mono text-[11px] text-[#dfb982]">
+                          <p className="font-mono text-[11px] text-[#f3e7d3]">
                             {checkLogPanel.loadMoreState.message}
                           </p>
                         ) : null}
@@ -1193,8 +1193,8 @@ export function MonitorDashboard() {
                   </li>
                 ) : checkLogPanel.kind === "expanded_error" ? (
                   <li className="p-4">
-                    <div className="rounded-none border border-[#4a3519] bg-[#1c150b] p-4 text-center">
-                      <p className="font-mono text-[11px] text-[#dfb982]">
+                    <div className="rounded-none border border-[#3a3348] bg-[#1f1c2a] p-4 text-center">
+                      <p className="font-mono text-[11px] text-[#f3e7d3]">
                         {checkLogPanel.message}
                       </p>
                       <button
