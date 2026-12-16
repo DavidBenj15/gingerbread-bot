@@ -154,9 +154,9 @@ const LOG_ROW_STYLES: Record<
     badge: "border-[#1b4738] bg-[#0f2e24] text-[#96dfc2]",
   },
   gray: {
-    row: "border-b-[#191e26] bg-[#0a0c10]",
+    row: "border-b-[#18233a] bg-[#0a1324]",
     status: "text-[#9aa5b5]",
-    badge: "border-[#2d3543] bg-[#0f131a] text-[#9aa5b5]",
+    badge: "border-[#2c3b57] bg-[#0f1a2e] text-[#9aa5b5]",
   },
   amber: {
     row: "border-b-[#463218] bg-[#1f160a]",
@@ -457,7 +457,7 @@ function StatusHero({
         className={`mt-[18px] w-full max-w-[420px] rounded-none border px-6 py-3.5 ${
           status.available
             ? "border-[#1d4d3e] bg-[#081d17]"
-            : "border-[#2d3543] bg-[#0a0c10]"
+            : "border-[#2c3b57] bg-[#0a1324]"
         }`}
       >
         <p className="m-0 leading-[1.2]">
@@ -491,8 +491,8 @@ function StatusHero({
         ) : null}
       </div>
 
-      <div className="mt-[18px] w-full max-w-[420px] rounded-none border border-[#1d222b] bg-[#0a0c10]">
-        <div className="flex items-center justify-between gap-3 border-b border-[#1d222b] px-3.5 py-2.5">
+      <div className="mt-[18px] w-full max-w-[420px] rounded-none border border-[#1c2840] bg-[#0a1324]">
+        <div className="flex items-center justify-between gap-3 border-b border-[#1c2840] px-3.5 py-2.5">
           <span className="shrink-0 font-mono text-[10px] tracking-[0.12em] uppercase text-[#556070]">
             sizes tracked
           </span>
@@ -504,7 +504,7 @@ function StatusHero({
               status.targetSizes.map((size) => (
                 <span
                   key={size}
-                  className="rounded-none border border-[#2d3543] bg-[#0f131a] px-2 py-0.5 font-mono text-[11px] font-medium text-[#eef2f6]"
+                  className="rounded-none border border-[#2c3b57] bg-[#0f1a2e] px-2 py-0.5 font-mono text-[11px] font-medium text-[#eef2f6]"
                 >
                   {size}
                 </span>
@@ -523,7 +523,7 @@ function StatusHero({
             href={PRODUCT_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex min-h-[24px] items-center justify-end gap-1.5 border-b border-[#2d3543] pb-px text-right font-mono text-[11px] text-[#8b96a8] transition-colors hover:border-[#eef2f6] hover:text-[#eef2f6]"
+            className="inline-flex min-h-[24px] items-center justify-end gap-1.5 border-b border-[#2c3b57] pb-px text-right font-mono text-[11px] text-[#8b96a8] transition-colors hover:border-[#eef2f6] hover:text-[#eef2f6]"
           >
             <span>aerie real soft piping pj pant · gingerbread</span>
             <ExternalLinkIcon />
@@ -574,7 +574,7 @@ function CountdownStatus({
 
 function LogColumnHeader() {
   return (
-    <div className="grid grid-cols-[112px_1fr] gap-x-4 border-b border-[#252b36] bg-[#07080b] px-4 py-2 font-mono text-[10px] font-medium tracking-[0.12em] uppercase text-[#556070] sm:grid-cols-[190px_1fr]">
+    <div className="grid grid-cols-[112px_1fr] gap-x-4 border-b border-[#24314a] bg-[#060d1c] px-4 py-2 font-mono text-[10px] font-medium tracking-[0.12em] uppercase text-[#556070] sm:grid-cols-[190px_1fr]">
       <span>TIME (ET)</span>
       <span>STATUS</span>
     </div>
@@ -1050,7 +1050,7 @@ export function MonitorDashboard() {
           <button
             type="button"
             onClick={() => void refreshStatus({ force: true })}
-            className="mt-4 inline-flex min-h-[44px] cursor-pointer items-center justify-center rounded-none border border-[#2d3543] bg-[#0f131a] px-5 font-mono text-[11px] font-medium tracking-[0.1em] uppercase text-[#eef2f6] transition-colors hover:border-[#8b96a8] hover:bg-[#161c26]"
+            className="mt-4 inline-flex min-h-[44px] cursor-pointer items-center justify-center rounded-none border border-[#2c3b57] bg-[#0f1a2e] px-5 font-mono text-[11px] font-medium tracking-[0.1em] uppercase text-[#eef2f6] transition-colors hover:border-[#8b96a8] hover:bg-[#16233b]"
           >
             retry
           </button>
@@ -1068,7 +1068,7 @@ export function MonitorDashboard() {
       <div
         aria-hidden="true"
         onClick={closeChecksDrawer}
-        className={`fixed inset-0 z-30 bg-black/80 transition-opacity duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
+        className={`fixed inset-0 z-30 bg-[#020611]/80 transition-opacity duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
           isExpanded
             ? "pointer-events-auto touch-none opacity-100"
             : "pointer-events-none opacity-0"
@@ -1078,7 +1078,7 @@ export function MonitorDashboard() {
       <div className="pointer-events-none fixed inset-x-0 bottom-0 z-40 flex justify-center">
         <section
           aria-label="Check log drawer"
-          className={`pointer-events-auto relative flex h-[76dvh] w-full flex-col rounded-none border-t border-[#2d3543] bg-[#0a0c10] pb-[env(safe-area-inset-bottom)] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none md:h-[60dvh] md:max-w-[720px] md:border-x ${
+          className={`pointer-events-auto relative flex h-[76dvh] w-full flex-col rounded-none border-t border-[#2c3b57] bg-[#0a1324] pb-[env(safe-area-inset-bottom)] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none md:h-[60dvh] md:max-w-[720px] md:border-x ${
             isExpanded
               ? "translate-y-0"
               : "translate-y-[calc(100%_-_env(safe-area-inset-bottom))]"
@@ -1102,13 +1102,13 @@ export function MonitorDashboard() {
             >
               <polygon
                 points="0.5,34 0.5,9.5 9.5,0.5 102.5,0.5 111.5,9.5 111.5,34"
-                className="fill-[#0a0c10] transition-colors duration-150 group-hover:fill-[#11151d] group-focus-visible:fill-[#11151d]"
+                className="fill-[#0a1324] transition-colors duration-150 group-hover:fill-[#111d33] group-focus-visible:fill-[#111d33]"
               />
               <path
                 d="M0.5 34V9.5L9.5 0.5H102.5L111.5 9.5V34"
                 fill="none"
                 strokeWidth="1"
-                className="stroke-[#2d3543] transition-colors duration-150 group-hover:stroke-[#475366] group-focus-visible:stroke-[#8b96a8]"
+                className="stroke-[#2c3b57] transition-colors duration-150 group-hover:stroke-[#475a7a] group-focus-visible:stroke-[#8b96a8]"
               />
             </svg>
             <span className="relative z-10">LOG</span>
@@ -1132,7 +1132,7 @@ export function MonitorDashboard() {
             {checkLogPanel.kind === "expanded" ? (
               checkLogPanel.items.length === 0 ? (
                 <li
-                  className="border-b border-[#191e26] bg-[#0a0c10] px-4 py-8 text-center font-mono text-[11px] text-[#556070]"
+                  className="border-b border-[#18233a] bg-[#0a1324] px-4 py-8 text-center font-mono text-[11px] text-[#556070]"
                 >
                   no checks recorded yet
                 </li>
@@ -1158,7 +1158,7 @@ export function MonitorDashboard() {
                             checkLogPanel.loadMoreState.kind === "loading"
                           }
                           onClick={() => void loadOlderChecks()}
-                          className="inline-flex min-h-[44px] w-full cursor-pointer items-center justify-center rounded-none border border-[#2d3543] bg-[#0f131a] px-4 font-mono text-[11px] font-medium tracking-[0.08em] uppercase text-[#8b96a8] transition-colors hover:border-[#8b96a8] hover:bg-[#161c26] hover:text-[#eef2f6] disabled:cursor-not-allowed disabled:opacity-50"
+                          className="inline-flex min-h-[44px] w-full cursor-pointer items-center justify-center rounded-none border border-[#2c3b57] bg-[#0f1a2e] px-4 font-mono text-[11px] font-medium tracking-[0.08em] uppercase text-[#8b96a8] transition-colors hover:border-[#8b96a8] hover:bg-[#16233b] hover:text-[#eef2f6] disabled:cursor-not-allowed disabled:opacity-50"
                         >
                           {checkLogPanel.loadMoreState.kind === "loading"
                             ? "loading older..."
@@ -1181,7 +1181,7 @@ export function MonitorDashboard() {
                   </li>
                 ) : (
                   <li
-                      className="border-b border-[#191e26] bg-[#0a0c10] px-4 py-3 font-mono text-[11px] text-[#556070]"
+                      className="border-b border-[#18233a] bg-[#0a1324] px-4 py-3 font-mono text-[11px] text-[#556070]"
                   >
                     no checks recorded yet
                   </li>
@@ -1200,7 +1200,7 @@ export function MonitorDashboard() {
                       <button
                         type="button"
                         onClick={() => void loadFirstChecksPage()}
-                        className="mt-3 inline-flex min-h-[44px] cursor-pointer items-center justify-center rounded-none border border-[#2d3543] bg-[#0f131a] px-4 font-mono text-[11px] font-medium tracking-[0.1em] uppercase text-[#eef2f6] transition-colors hover:border-[#8b96a8] hover:bg-[#161c26]"
+                        className="mt-3 inline-flex min-h-[44px] cursor-pointer items-center justify-center rounded-none border border-[#2c3b57] bg-[#0f1a2e] px-4 font-mono text-[11px] font-medium tracking-[0.1em] uppercase text-[#eef2f6] transition-colors hover:border-[#8b96a8] hover:bg-[#16233b]"
                       >
                         retry
                       </button>

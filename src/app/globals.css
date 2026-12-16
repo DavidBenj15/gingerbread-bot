@@ -14,12 +14,34 @@
 
   body {
     font-family: var(--font-sans);
-    background-color: #040507;
+    background-color: #050c1c;
     color: #eef2f6;
   }
 }
 
 @layer components {
+  .winter-sky {
+    position: fixed;
+    inset: 0 0 auto 0;
+    height: 100lvh;
+    z-index: 0;
+    pointer-events: none;
+    background:
+      radial-gradient(
+        120% 55% at 50% 108%,
+        rgb(96 138 204 / 0.3) 0%,
+        rgb(60 98 165 / 0.12) 45%,
+        transparent 75%
+      ),
+      linear-gradient(
+        180deg,
+        #050c1c 0%,
+        #081633 42%,
+        #0d2244 78%,
+        #132c55 100%
+      );
+  }
+
   .snow-pile {
     position: absolute;
     pointer-events: none;

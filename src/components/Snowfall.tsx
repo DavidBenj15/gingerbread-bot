@@ -107,9 +107,9 @@ function createGlow(
   radius: number,
 ): CanvasGradient {
   const gradient = context.createRadialGradient(0, 0, 0, 0, 0, radius);
-  gradient.addColorStop(0, "rgba(255, 190, 135, 0.15)");
-  gradient.addColorStop(0.5, "rgba(255, 170, 115, 0.07)");
-  gradient.addColorStop(1, "rgba(255, 160, 100, 0)");
+  gradient.addColorStop(0, "rgba(255, 228, 196, 0.13)");
+  gradient.addColorStop(0.5, "rgba(255, 214, 170, 0.06)");
+  gradient.addColorStop(1, "rgba(255, 214, 170, 0)");
   return gradient;
 }
 
