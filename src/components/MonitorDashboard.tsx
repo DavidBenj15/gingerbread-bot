@@ -462,7 +462,7 @@ function StatusHero({
       >
         <p className="m-0 leading-[1.2]">
           <span
-            className={`font-display text-2xl font-semibold sm:text-[30px] ${
+            className={`font-display text-2xl font-semibold normal-case sm:text-[30px] ${
               status.available ? "text-[#e9fbf3]" : "text-[#eef2f6]"
             }`}
           >
