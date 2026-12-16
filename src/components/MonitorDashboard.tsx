@@ -449,7 +449,7 @@ function StatusHero({
       data-snow-shelter
       className="flex w-full flex-col items-center text-center"
     >
-      <h1 className="font-mono text-xs font-medium tracking-[0.16em] uppercase text-[#8b96a8]">
+      <h1 className="font-display text-xs font-medium tracking-[0.04em] text-[#8b96a8]">
         gingerbread pants monitor
       </h1>
 
@@ -461,31 +461,31 @@ function StatusHero({
         }`}
       >
         <p className="m-0 leading-[1.2]">
-          <span className="mb-1.5 block font-mono text-sm font-normal tracking-[0.08em] uppercase text-[#8b96a8]">
+          <span className="mb-1.5 block font-text text-sm font-normal tracking-[0.02em] text-[#8b96a8]">
             status
           </span>
           <span
-            className={`font-mono text-2xl font-semibold tracking-[0.04em] sm:text-[30px] ${
+            className={`font-display text-2xl font-semibold sm:text-[30px] ${
               status.available ? "text-[#e9fbf3]" : "text-[#eef2f6]"
             }`}
           >
-            {status.available ? "AVAILABLE" : "UNAVAILABLE :("}
+            {status.available ? "available" : "unavailable :("}
           </span>
         </p>
 
         {status.available ? (
-          <div className="mt-2.5 border-t border-[#1f4a4a] pt-2.5 font-mono text-[11px] tracking-[0.04em] text-[#e3f7ee] tabular-nums">
+          <div className="mt-2.5 border-t border-[#1f4a4a] pt-2.5 font-text text-[11px] text-[#e3f7ee] tabular-nums">
             <span>
-              RESTOCK DETECTED:{" "}
+              restock detected:{" "}
               {status.restockedSizes.length > 0
                 ? status.restockedSizes.join(", ")
-                : "TARGET SIZE"}
+                : "target size"}
             </span>
             <span aria-hidden="true"> · </span>
             <span>
               {status.restockedAt !== null
                 ? `${formatEasternTimestamp(status.restockedAt)} ET`
-                : "JUST DETECTED"}
+                : "just detected"}
             </span>
           </div>
         ) : null}
@@ -493,7 +493,7 @@ function StatusHero({
 
       <div className="mt-[18px] w-full max-w-[420px] rounded-none border border-[#1c2840] bg-[#0a1324]">
         <div className="flex items-center justify-between gap-3 border-b border-[#1c2840] px-3.5 py-2.5">
-          <span className="shrink-0 font-mono text-[10px] tracking-[0.12em] uppercase text-[#556070]">
+          <span className="shrink-0 font-text text-[10px] tracking-[0.04em] text-[#556070]">
             sizes tracked
           </span>
           <div
@@ -504,26 +504,26 @@ function StatusHero({
               status.targetSizes.map((size) => (
                 <span
                   key={size}
-                  className="rounded-none border border-[#2c3b57] bg-[#0f1a2e] px-2 py-0.5 font-mono text-[11px] font-medium text-[#eef2f6]"
+                  className="rounded-none border border-[#2c3b57] bg-[#0f1a2e] px-2 py-0.5 font-text text-[11px] font-medium text-[#eef2f6]"
                 >
                   {size}
                 </span>
               ))
             ) : (
-              <span className="font-mono text-[11px] text-[#556070]">none</span>
+              <span className="font-text text-[11px] text-[#556070]">none</span>
             )}
           </div>
         </div>
 
         <div className="flex items-center justify-between gap-3 px-3.5 py-2.5">
-          <span className="shrink-0 font-mono text-[10px] tracking-[0.12em] uppercase text-[#556070]">
+          <span className="shrink-0 font-text text-[10px] tracking-[0.04em] text-[#556070]">
             target
           </span>
           <a
             href={PRODUCT_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex min-h-[24px] items-center justify-end gap-1.5 border-b border-[#2c3b57] pb-px text-right font-mono text-[11px] text-[#8b96a8] transition-colors hover:border-[#eef2f6] hover:text-[#eef2f6]"
+            className="inline-flex min-h-[24px] items-center justify-end gap-1.5 border-b border-[#2c3b57] pb-px text-right font-text text-[11px] text-[#8b96a8] transition-colors hover:border-[#eef2f6] hover:text-[#eef2f6]"
           >
             <span>aerie real soft piping pj pant · gingerbread</span>
             <ExternalLinkIcon />
@@ -546,26 +546,26 @@ function CountdownStatus({
   let content: ReactNode;
 
   if (status.status !== "monitoring") {
-    content = "MONITORING STOPPED";
+    content = "monitoring stopped";
   } else if (status.nextCheckAt === null || remainingSeconds === null) {
-    content = "WAITING FOR FIRST CHECK";
+    content = "waiting for first check";
   } else if (remainingSeconds > 0) {
     content = (
       <>
-        <span>CHECKING AGAIN IN </span>
+        <span>checking again in </span>
         <span className="inline-block min-w-[5ch] font-semibold text-[#eef2f6] tabular-nums">
           {formatCountdown(remainingSeconds)}
         </span>
       </>
     );
   } else {
-    content = "CHECKING NOW...";
+    content = "checking now...";
   }
 
   return (
     <p
       aria-live="polite"
-      className="mt-5 min-h-5 font-mono text-[11px] leading-5 tracking-[0.05em] uppercase text-[#8b96a8]"
+      className="mt-5 min-h-5 font-text text-[11px] leading-5 text-[#8b96a8]"
     >
       {content}
     </p>
@@ -574,9 +574,9 @@ function CountdownStatus({
 
 function LogColumnHeader() {
   return (
-    <div className="grid grid-cols-[112px_1fr] gap-x-4 border-b border-[#24314a] bg-[#060d1c] px-4 py-2 font-mono text-[10px] font-medium tracking-[0.12em] uppercase text-[#556070] sm:grid-cols-[190px_1fr]">
-      <span>TIME (ET)</span>
-      <span>STATUS</span>
+    <div className="grid grid-cols-[112px_1fr] gap-x-4 border-b border-[#24314a] bg-[#060d1c] px-4 py-2 font-text text-[10px] font-medium tracking-[0.04em] text-[#556070] sm:grid-cols-[190px_1fr]">
+      <span>time (et)</span>
+      <span>status</span>
     </div>
   );
 }
@@ -596,7 +596,7 @@ function CheckLogRow({ entry }: { entry: CheckLogView }) {
       <time
         dateTime={isoTimestamp}
         title={fullTimestamp}
-        className="font-mono text-[11px] whitespace-nowrap text-[#8b96a8] tabular-nums"
+        className="font-text text-[11px] whitespace-nowrap text-[#8b96a8] tabular-nums"
       >
         <span className="sm:hidden">
           {formatEasternCompactTimestamp(entry.createdAt)}
@@ -608,14 +608,14 @@ function CheckLogRow({ entry }: { entry: CheckLogView }) {
 
       <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
         <span
-          className={`font-mono text-[11px] font-semibold tracking-[0.04em] uppercase ${styles.status}`}
+          className={`font-text text-[11px] font-semibold ${styles.status}`}
         >
           {summary}
         </span>
         {entry.matchedSizes.map((size) => (
           <span
             key={size}
-            className={`rounded-none border px-1.5 py-0.5 font-mono text-[10px] font-medium leading-none ${styles.badge}`}
+            className={`rounded-none border px-1.5 py-0.5 font-text text-[10px] font-medium leading-none ${styles.badge}`}
           >
             {size}
           </span>
@@ -1021,10 +1021,10 @@ export function MonitorDashboard() {
         aria-label="Monitor status loading"
         className="flex w-full flex-col items-center text-center"
       >
-        <h1 className="font-mono text-xs font-medium tracking-[0.16em] uppercase text-[#8b96a8]">
+        <h1 className="font-display text-xs font-medium tracking-[0.04em] text-[#8b96a8]">
           gingerbread pants monitor
         </h1>
-        <p className="mt-5 font-mono text-xs tracking-[0.06em] uppercase text-[#556070]">
+        <p className="mt-5 font-text text-xs text-[#556070]">
           loading status...
         </p>
       </section>
@@ -1037,20 +1037,20 @@ export function MonitorDashboard() {
         aria-label="Monitor status error"
         className="flex w-full flex-col items-center text-center"
       >
-        <h1 className="font-mono text-xs font-medium tracking-[0.16em] uppercase text-[#8b96a8]">
+        <h1 className="font-display text-xs font-medium tracking-[0.04em] text-[#8b96a8]">
           gingerbread pants monitor
         </h1>
         <div className="mt-[18px] w-full max-w-[420px] rounded-none border border-[#3a3348] bg-[#1f1c2a] px-5 py-4">
-          <p className="font-mono text-xs font-semibold tracking-[0.06em] uppercase text-[#f3e7d3]">
+          <p className="font-text text-xs font-semibold text-[#f3e7d3]">
             unable to load monitor status
           </p>
-          <p className="mt-1.5 font-mono text-[11px] text-[#8b96a8]">
+          <p className="mt-1.5 font-text text-[11px] text-[#8b96a8]">
             {monitorState.message}
           </p>
           <button
             type="button"
             onClick={() => void refreshStatus({ force: true })}
-            className="mt-4 inline-flex min-h-[44px] cursor-pointer items-center justify-center rounded-none border border-[#2c3b57] bg-[#0f1a2e] px-5 font-mono text-[11px] font-medium tracking-[0.1em] uppercase text-[#eef2f6] transition-colors hover:border-[#8b96a8] hover:bg-[#16233b]"
+            className="mt-4 inline-flex min-h-[44px] cursor-pointer items-center justify-center rounded-none border border-[#2c3b57] bg-[#0f1a2e] px-5 font-text text-[11px] font-medium tracking-[0.02em] text-[#eef2f6] transition-colors hover:border-[#8b96a8] hover:bg-[#16233b]"
           >
             retry
           </button>
@@ -1092,7 +1092,7 @@ export function MonitorDashboard() {
             onClick={handleToggleChecks}
             aria-expanded={isExpanded}
             aria-controls="check-history-panel"
-            className="group absolute bottom-full left-1/2 -mb-px inline-flex h-[34px] w-[112px] -translate-x-1/2 cursor-pointer items-center justify-center gap-2 font-mono text-[10px] font-medium tracking-[0.14em] uppercase text-[#8b96a8] transition-colors hover:text-[#eef2f6] focus-visible:text-[#eef2f6] focus-visible:outline-none"
+            className="group absolute bottom-full left-1/2 -mb-px inline-flex h-[34px] w-[112px] -translate-x-1/2 cursor-pointer items-center justify-center gap-2 font-display text-[10px] font-medium tracking-[0.04em] text-[#8b96a8] transition-colors hover:text-[#eef2f6] focus-visible:text-[#eef2f6] focus-visible:outline-none"
           >
             <TabSnowPile open={isExpanded} />
             <svg
@@ -1111,7 +1111,7 @@ export function MonitorDashboard() {
                 className="stroke-[#2c3b57] transition-colors duration-150 group-hover:stroke-[#475a7a] group-focus-visible:stroke-[#8b96a8]"
               />
             </svg>
-            <span className="relative z-10">LOG</span>
+            <span className="relative z-10">log</span>
             <span className="relative z-10 inline-flex">
               <ChevronIcon rotated={isExpanded} />
             </span>
@@ -1132,7 +1132,7 @@ export function MonitorDashboard() {
             {checkLogPanel.kind === "expanded" ? (
               checkLogPanel.items.length === 0 ? (
                 <li
-                  className="border-b border-[#18233a] bg-[#0a1324] px-4 py-8 text-center font-mono text-[11px] text-[#556070]"
+                  className="border-b border-[#18233a] bg-[#0a1324] px-4 py-8 text-center font-text text-[11px] text-[#556070]"
                 >
                   no checks recorded yet
                 </li>
@@ -1148,7 +1148,7 @@ export function MonitorDashboard() {
                     checkLogPanel.nextCursor !== null ? (
                       <div className="flex flex-col items-center gap-2">
                         {checkLogPanel.loadMoreState.kind === "error" ? (
-                          <p className="font-mono text-[11px] text-[#f3e7d3]">
+                          <p className="font-text text-[11px] text-[#f3e7d3]">
                             {checkLogPanel.loadMoreState.message}
                           </p>
                         ) : null}
@@ -1158,7 +1158,7 @@ export function MonitorDashboard() {
                             checkLogPanel.loadMoreState.kind === "loading"
                           }
                           onClick={() => void loadOlderChecks()}
-                          className="inline-flex min-h-[44px] w-full cursor-pointer items-center justify-center rounded-none border border-[#2c3b57] bg-[#0f1a2e] px-4 font-mono text-[11px] font-medium tracking-[0.08em] uppercase text-[#8b96a8] transition-colors hover:border-[#8b96a8] hover:bg-[#16233b] hover:text-[#eef2f6] disabled:cursor-not-allowed disabled:opacity-50"
+                          className="inline-flex min-h-[44px] w-full cursor-pointer items-center justify-center rounded-none border border-[#2c3b57] bg-[#0f1a2e] px-4 font-text text-[11px] font-medium tracking-[0.02em] text-[#8b96a8] transition-colors hover:border-[#8b96a8] hover:bg-[#16233b] hover:text-[#eef2f6] disabled:cursor-not-allowed disabled:opacity-50"
                         >
                           {checkLogPanel.loadMoreState.kind === "loading"
                             ? "loading older..."
@@ -1166,7 +1166,7 @@ export function MonitorDashboard() {
                         </button>
                       </div>
                     ) : (
-                      <p className="py-1 text-center font-mono text-[10px] tracking-[0.1em] uppercase text-[#556070]">
+                      <p className="py-1 text-center font-text text-[10px] tracking-[0.02em] text-[#556070]">
                         end of history
                       </p>
                     )}
@@ -1181,26 +1181,26 @@ export function MonitorDashboard() {
                   </li>
                 ) : (
                   <li
-                      className="border-b border-[#18233a] bg-[#0a1324] px-4 py-3 font-mono text-[11px] text-[#556070]"
+                      className="border-b border-[#18233a] bg-[#0a1324] px-4 py-3 font-text text-[11px] text-[#556070]"
                   >
                     no checks recorded yet
                   </li>
                 )}
 
                 {checkLogPanel.kind === "expanded_loading" ? (
-                  <li className="px-4 py-8 text-center font-mono text-[11px] tracking-[0.06em] uppercase text-[#8b96a8]">
+                  <li className="px-4 py-8 text-center font-text text-[11px] text-[#8b96a8]">
                     loading check history...
                   </li>
                 ) : checkLogPanel.kind === "expanded_error" ? (
                   <li className="p-4">
                     <div className="rounded-none border border-[#3a3348] bg-[#1f1c2a] p-4 text-center">
-                      <p className="font-mono text-[11px] text-[#f3e7d3]">
+                      <p className="font-text text-[11px] text-[#f3e7d3]">
                         {checkLogPanel.message}
                       </p>
                       <button
                         type="button"
                         onClick={() => void loadFirstChecksPage()}
-                        className="mt-3 inline-flex min-h-[44px] cursor-pointer items-center justify-center rounded-none border border-[#2c3b57] bg-[#0f1a2e] px-4 font-mono text-[11px] font-medium tracking-[0.1em] uppercase text-[#eef2f6] transition-colors hover:border-[#8b96a8] hover:bg-[#16233b]"
+                        className="mt-3 inline-flex min-h-[44px] cursor-pointer items-center justify-center rounded-none border border-[#2c3b57] bg-[#0f1a2e] px-4 font-text text-[11px] font-medium tracking-[0.02em] text-[#eef2f6] transition-colors hover:border-[#8b96a8] hover:bg-[#16233b]"
                       >
                         retry
                       </button>
