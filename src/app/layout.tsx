@@ -1,15 +1,28 @@
 import type { Metadata, Viewport } from "next";
+import { IBM_Plex_Mono, IBM_Plex_Sans } from "next/font/google";
 import type { ReactNode } from "react";
 import "./globals.css";
 
+const ibmPlexSans = IBM_Plex_Sans({
+  subsets: ["latin"],
+  weight: ["400", "500", "600"],
+  variable: "--font-ibm-sans",
+});
+
+const ibmPlexMono = IBM_Plex_Mono({
+  subsets: ["latin"],
+  weight: ["400", "500", "600"],
+  variable: "--font-ibm-mono",
+});
+
 export const metadata: Metadata = {
-  title: "aerie gingerbread pants bot",
+  title: "gingerbread pants monitor",
   description:
-    "Restock monitor for Aerie Real Soft Piping PJ Pant (0496_1770_201, Twine)",
+    "Restock monitor for Aerie Real Soft Piping PJ Pant (Gingerbread)",
 };
 
 export const viewport: Viewport = {
-  themeColor: "#020617",
+  themeColor: "#040507",
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
@@ -21,8 +34,11 @@ export default function RootLayout({
   children: ReactNode;
 }>) {
   return (
-    <html lang="en" className="dark">
-      <body className="min-h-dvh bg-slate-950 font-sans text-slate-100 antialiased selection:bg-slate-800 selection:text-slate-100">
+    <html
+      lang="en"
+      className={`dark ${ibmPlexSans.variable} ${ibmPlexMono.variable}`}
+    >
+      <body className="min-h-dvh bg-[#040507] font-sans text-[#eef2f6] antialiased selection:bg-[#1d222b] selection:text-[#eef2f6]">
         {children}
       </body>
     </html>
