@@ -82,6 +82,51 @@
     animation: snowmen-fling 900ms var(--delay) both;
   }
 
+  .snowmen-hit {
+    position: absolute;
+    inset: -14px -10px -4px -10px;
+    z-index: 1;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .snow-pile-snowmen[data-phase="resting"] .snowmen-hit {
+    pointer-events: auto;
+  }
+
+  .snow-pile-snowmen:not([data-phase="resting"]) .snowmen-names {
+    display: none;
+  }
+
+  .snowmen-name {
+    position: absolute;
+    left: var(--x);
+    bottom: var(--bottom);
+    white-space: nowrap;
+    opacity: 0;
+    transform-origin: 50% 100%;
+    animation: snowmen-name-rise 2200ms var(--delay) both;
+    pointer-events: none;
+  }
+
+  .snowmen-name-name {
+    font-family: var(--font-display);
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1;
+    color: #eef2f6;
+    text-shadow: 0 1px 8px rgb(5 12 28 / 0.7);
+  }
+
+  .snowmen-name-heart {
+    font-family: var(--font-text);
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1;
+    color: #f6bccb;
+    text-shadow: 0 1px 8px rgb(5 12 28 / 0.7);
+  }
+
   .snow-pile-snowmen[data-phase="settling"] .snowmen {
     animation: snow-settle 360ms ease-out 320ms both;
   }
@@ -176,6 +221,10 @@
     .snow-pile-snowmen[data-phase="settling"] .snowmen {
       animation: snow-appear 200ms linear 150ms both;
     }
+
+    .snowmen-name {
+      animation-name: snowmen-name-fade;
+    }
   }
 }
 
@@ -196,6 +245,41 @@
   100% {
     transform: translate(var(--dx), var(--fall)) rotate(var(--spin))
       scale(1, 1);
+  }
+}
+
+@keyframes snowmen-name-rise {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 6px) rotate(var(--tilt)) scale(0.94);
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  20% {
+    opacity: 1;
+    transform: translate(-50%, -2px) rotate(var(--tilt)) scale(1);
+    animation-timing-function: linear;
+  }
+  62% {
+    opacity: 1;
+    transform: translate(-50%, -9px) rotate(var(--tilt)) scale(1);
+    animation-timing-function: cubic-bezier(0.4, 0, 0.6, 1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -18px) rotate(var(--tilt)) scale(1);
+  }
+}
+
+@keyframes snowmen-name-fade {
+  0%,
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -4px) rotate(var(--tilt));
+  }
+  20%,
+  62% {
+    opacity: 1;
+    transform: translate(-50%, -4px) rotate(var(--tilt));
   }
 }
 

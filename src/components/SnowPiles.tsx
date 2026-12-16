@@ -392,8 +392,49 @@ function Snowman({
   );
 }
 
+const SNOWMEN_NAMES: readonly {
+  text: string;
+  x: number;
+  bottom: number;
+  tilt: number;
+  delay: number;
+  kind: "name" | "heart";
+}[] = [
+  { text: "david", x: 36, bottom: 96, tilt: -7, delay: 0, kind: "name" },
+  { text: "<3", x: 61, bottom: 84, tilt: 0, delay: 160, kind: "heart" },
+  { text: "angela", x: 86.4, bottom: 69, tilt: 7, delay: 80, kind: "name" },
+];
+
+function SnowmenNames({ greeting }: { greeting: number }) {
+  if (greeting === 0) {
+    return null;
+  }
+
+  return (
+    <span key={greeting} className="snowmen-names">
+      {SNOWMEN_NAMES.map((label) => (
+        <span
+          key={label.text}
+          className={`snowmen-name snowmen-name-${label.kind}`}
+          style={{
+            "--x": `${label.x}px`,
+            "--bottom": `${label.bottom}px`,
+            "--tilt": `${label.tilt}deg`,
+            "--delay": `${label.delay}ms`,
+          }}
+        >
+          {label.text}
+        </span>
+      ))}
+    </span>
+  );
+}
+
 export function SnowmenOnLedge({ open }: { open: boolean }) {
   const phase = useSnowPhase(open);
+  const [greeting, setGreeting] = useState(0);
+  const greet = () => setGreeting((count) => count + 1);
+
   return (
     <span
       aria-hidden="true"
@@ -404,6 +445,16 @@ export function SnowmenOnLedge({ open }: { open: boolean }) {
         className="snowmen"
         style={{ "--delay": `${SNOWMEN_FLING_DELAY_MS}ms` }}
       >
+        <span
+          className="snowmen-hit"
+          onPointerEnter={(event) => {
+            if (event.pointerType === "mouse") {
+              greet();
+            }
+          }}
+          onClick={greet}
+        />
+        <SnowmenNames greeting={greeting} />
         <svg viewBox="0 0 70 52" className="block h-full w-full overflow-visible">
           <defs>
             <radialGradient id="snowman-snow" cx="0.4" cy="0.3" r="0.75">
