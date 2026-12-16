@@ -39,6 +39,30 @@
     container: snow-ledge / inline-size;
   }
 
+  .snow-pile-snowmen {
+    height: 0;
+    overflow: visible;
+    clip-path: inset(-400px -400px 0 -400px);
+  }
+
+  .snowmen {
+    position: absolute;
+    left: calc(2% + 4px);
+    bottom: -7px;
+    width: 126px;
+    height: 93.6px;
+    transform-origin: 50% 70%;
+    will-change: transform;
+  }
+
+  .snow-pile-snowmen[data-phase="scattering"] .snowmen {
+    animation: snowmen-fling 900ms var(--delay) both;
+  }
+
+  .snow-pile-snowmen[data-phase="settling"] .snowmen {
+    animation: snow-settle 360ms ease-out 320ms both;
+  }
+
   .snow-clump {
     position: absolute;
     border-radius: 50%;
@@ -66,11 +90,13 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .snow-pile[data-phase="scattering"] .snow-clump {
+    .snow-pile[data-phase="scattering"] .snow-clump,
+    .snow-pile-snowmen[data-phase="scattering"] .snowmen {
       animation: snow-vanish 150ms linear both;
     }
 
-    .snow-pile[data-phase="settling"] .snow-clump {
+    .snow-pile[data-phase="settling"] .snow-clump,
+    .snow-pile-snowmen[data-phase="settling"] .snowmen {
       animation: snow-appear 200ms linear 150ms both;
     }
   }
@@ -93,6 +119,24 @@
   100% {
     transform: translate(var(--dx), var(--fall)) rotate(var(--spin))
       scale(1, 1);
+  }
+}
+
+@keyframes snowmen-fling {
+  0% {
+    transform: translate(0, 0) rotate(0deg) scale(1, 1);
+    animation-timing-function: cubic-bezier(0.3, 0, 0.5, 1);
+  }
+  12% {
+    transform: translate(0, 2px) rotate(0deg) scale(1.08, 0.86);
+    animation-timing-function: cubic-bezier(0.15, 0.75, 0.35, 1);
+  }
+  46% {
+    transform: translate(18px, -96px) rotate(160deg) scale(0.96, 1.04);
+    animation-timing-function: cubic-bezier(0.55, 0, 0.85, 0.4);
+  }
+  100% {
+    transform: translate(30px, 140px) rotate(340deg) scale(1, 1);
   }
 }
 

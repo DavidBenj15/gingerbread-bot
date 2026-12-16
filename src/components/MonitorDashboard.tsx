@@ -9,7 +9,11 @@ import {
   useState,
 } from "react";
 import { z } from "zod";
-import { LedgeSnowPile, TabSnowPile } from "@/components/SnowPiles";
+import {
+  LedgeSnowPile,
+  SnowmenOnLedge,
+  TabSnowPile,
+} from "@/components/SnowPiles";
 import {
   computeClockOffsetMs,
   computeRemainingSeconds,
@@ -1080,6 +1084,7 @@ export function MonitorDashboard() {
               : "translate-y-[calc(100%_-_env(safe-area-inset-bottom))]"
           }`}
         >
+          <SnowmenOnLedge open={isExpanded} />
           <LedgeSnowPile open={isExpanded} />
           <button
             ref={drawerToggleRef}
