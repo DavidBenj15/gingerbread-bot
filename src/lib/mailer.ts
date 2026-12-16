@@ -80,20 +80,20 @@ export function buildRestockEmail(params: {
 }): EmailMessage {
   const sizesText = params.sizes.join(", ");
   const detectedAtIso = formatTimestamp(params.detectedAtMs);
-  const subject = `Aerie Restock Alert: ${sizesText} back in stock (${params.productId})`;
+  const subject = `GINGERBREAD PANTS BACK IN STOCK`;
 
   const text = [
-    `Good news! Product ${params.productId} is back in stock.`,
+    `!!! WAKE UP THE PANTS ARE BACK IN STOCK !!!`,
     "",
     `Restocked sizes: ${sizesText}`,
-    `Product URL: ${params.productUrl}`,
+    `URL: ${params.productUrl}`,
     `Detected at: ${detectedAtIso}`,
   ].join("\n");
 
   const html = [
-    `<p>Good news! Product <strong>${escapeHtml(params.productId)}</strong> is back in stock.</p>`,
+    `<p>!!! WAKE UP THE PANTS ARE BACK IN STOCK !!!</p>`,
     `<p><strong>Restocked sizes:</strong> ${escapeHtml(sizesText)}</p>`,
-    `<p><strong>Product URL:</strong> <a href="${escapeHtml(params.productUrl)}">${escapeHtml(params.productUrl)}</a></p>`,
+    `<p><strong>URL:</strong> <a href="${escapeHtml(params.productUrl)}">${escapeHtml(params.productUrl)}</a></p>`,
     `<p><small>Detected at ${escapeHtml(detectedAtIso)}</small></p>`,
   ].join("");
 
