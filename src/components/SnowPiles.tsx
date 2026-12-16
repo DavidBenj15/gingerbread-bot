@@ -326,8 +326,11 @@ export function SnowmenOnLedge({ open }: { open: boolean }) {
             strokeLinejoin="round"
           >
             <path d="M14 26 L5.5 33.5 M8 31.3 L4.8 30.6" />
-            <path d="M26 27 L35 30.5" />
-            <path d="M42 31.5 L35 30.5" />
+            <path
+              d="M42 31.8 L34.1 29.7 M34.1 29.7 L32.7 28.8 M34.1 29.7 L32.8 30.9"
+              stroke="#563a26"
+            />
+            <path d="M26 27.4 L34.9 30.3 M34.9 30.3 L36.4 29.3 M34.9 30.3 L36.4 31.4" />
             <path d="M53.5 30 L61.5 37.5 M59.3 35.4 L62.5 34.9" />
           </g>
           <Snowman
