@@ -279,7 +279,7 @@ describe("monitor-service with real libsql DB", () => {
       "admin@example.com",
       "admin@example.com",
     ]);
-    expect(mailer.sent[2]?.subject).toContain("Restock Alert");
+    expect(mailer.sent[2]?.subject).toContain("BACK IN STOCK");
     expect(mailer.sent[3]?.subject).toContain("delivery failed");
 
     const pageAfterTick1 = await getCheckLogsPage(db, null, 10);
