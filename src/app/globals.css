@@ -70,7 +70,7 @@
   .snowmen {
     position: absolute;
     left: calc(2% + 4px);
-    bottom: -7px;
+    bottom: 2px;
     width: 126px;
     height: 93.6px;
     transform-origin: 50% 70%;
