@@ -9,6 +9,7 @@ import {
   useState,
 } from "react";
 import { z } from "zod";
+import { LedgeSnowPile, TabSnowPile } from "@/components/SnowPiles";
 import {
   computeClockOffsetMs,
   computeRemainingSeconds,
@@ -104,7 +105,6 @@ type MonitorLoadState =
       status: StatusResponse;
       clockOffsetMs: number;
       remainingSeconds: number | null;
-      refreshError: string | null;
     };
 
 type LoadMoreState =
@@ -434,14 +434,15 @@ function ExternalLinkIcon() {
 
 function StatusHero({
   status,
-  refreshError,
+  remainingSeconds,
 }: {
   status: StatusResponse;
-  refreshError: string | null;
+  remainingSeconds: number | null;
 }) {
   return (
     <section
       aria-label="Restock status"
+      data-snow-shelter
       className="flex w-full flex-col items-center text-center"
     >
       <h1 className="font-mono text-xs font-medium tracking-[0.16em] uppercase text-[#8b96a8]">
@@ -464,7 +465,7 @@ function StatusHero({
               status.available ? "text-[#96dfc2]" : "text-[#eef2f6]"
             }`}
           >
-            {status.available ? "AVAILABLE" : "UNAVAILABLE"}
+            {status.available ? "AVAILABLE" : "UNAVAILABLE :("}
           </span>
         </p>
 
@@ -526,19 +527,12 @@ function StatusHero({
         </div>
       </div>
 
-      {refreshError !== null ? (
-        <p
-          role="status"
-          className="mt-3 w-full max-w-[420px] rounded-none border border-[#4a3519] bg-[#1c150b] px-3 py-1.5 font-mono text-[11px] text-[#dfb982]"
-        >
-          refresh failed ({refreshError}) · showing last known state
-        </p>
-      ) : null}
+      <CountdownStatus status={status} remainingSeconds={remainingSeconds} />
     </section>
   );
 }
 
-function CountdownStrip({
+function CountdownStatus({
   status,
   remainingSeconds,
 }: {
@@ -565,14 +559,12 @@ function CountdownStrip({
   }
 
   return (
-    <div className="border-b border-[#1d222b] px-4 py-2.5">
-      <p
-        aria-live="polite"
-        className="min-h-[1.25rem] font-mono text-[11px] leading-5 tracking-[0.05em] uppercase text-[#8b96a8]"
-      >
-        {content}
-      </p>
-    </div>
+    <p
+      aria-live="polite"
+      className="mt-5 min-h-5 font-mono text-[11px] leading-5 tracking-[0.05em] uppercase text-[#8b96a8]"
+    >
+      {content}
+    </p>
   );
 }
 
@@ -643,9 +635,6 @@ export function MonitorDashboard() {
   const syncTopControllerRef = useRef<AbortController | null>(null);
   const loadMoreInFlightRef = useRef(false);
   const drawerToggleRef = useRef<HTMLButtonElement | null>(null);
-  const drawerRef = useRef<HTMLElement | null>(null);
-  const drawerHeaderRef = useRef<HTMLDivElement | null>(null);
-  const firstRowRef = useRef<HTMLLIElement | null>(null);
   const listRef = useRef<HTMLUListElement | null>(null);
   const checkLogPanelRef = useRef<CheckLogPanelState>(checkLogPanel);
   checkLogPanelRef.current = checkLogPanel;
@@ -758,7 +747,6 @@ export function MonitorDashboard() {
             clockOffsetMs,
             nowMs: clientResponseEndMs,
           }),
-          refreshError: null,
         }));
 
         if (checkAdvanced && checkLogPanelRef.current.kind === "expanded") {
@@ -771,10 +759,7 @@ export function MonitorDashboard() {
         const message = getErrorMessage(error);
         setMonitorState((prev) => {
           if (prev.kind === "ready") {
-            return {
-              ...prev,
-              refreshError: message,
-            };
+            return prev;
           }
           return {
             kind: "error",
@@ -953,40 +938,6 @@ export function MonitorDashboard() {
   }, [refreshStatus]);
 
   const isExpanded = checkLogPanel.kind !== "collapsed";
-  const statusLatestCheckId =
-    monitorState.kind === "ready"
-      ? (monitorState.status.latestCheck?.id ?? null)
-      : null;
-  const firstRowKey =
-    checkLogPanel.kind === "expanded"
-      ? `expanded:${checkLogPanel.items[0]?.id ?? "empty"}`
-      : `peek:${statusLatestCheckId ?? "empty"}`;
-
-  useEffect(() => {
-    const drawerEl = drawerRef.current;
-    const headerEl = drawerHeaderRef.current;
-    const firstRowEl = firstRowRef.current;
-    if (drawerEl === null || headerEl === null || firstRowEl === null) {
-      return;
-    }
-    const updatePeek = () => {
-      const peekHeight = Math.ceil(
-        drawerEl.clientTop + headerEl.offsetHeight + firstRowEl.offsetHeight,
-      );
-      drawerEl.style.setProperty("--drawer-peek", `${peekHeight}px`);
-    };
-    updatePeek();
-    if (typeof ResizeObserver === "undefined") {
-      return;
-    }
-    const observer = new ResizeObserver(updatePeek);
-    observer.observe(headerEl);
-    observer.observe(firstRowEl);
-    return () => {
-      observer.disconnect();
-    };
-  }, [firstRowKey, monitorState.kind]);
-
   useEffect(() => {
     if (!isExpanded) {
       return;
@@ -1104,11 +1055,11 @@ export function MonitorDashboard() {
     );
   }
 
-  const { status, remainingSeconds, refreshError } = monitorState;
+  const { status, remainingSeconds } = monitorState;
 
   return (
     <>
-      <StatusHero status={status} refreshError={refreshError} />
+      <StatusHero status={status} remainingSeconds={remainingSeconds} />
 
       <div
         aria-hidden="true"
@@ -1122,14 +1073,14 @@ export function MonitorDashboard() {
 
       <div className="pointer-events-none fixed inset-x-0 bottom-0 z-40 flex justify-center">
         <section
-          ref={drawerRef}
           aria-label="Check log drawer"
           className={`pointer-events-auto relative flex h-[76dvh] w-full flex-col rounded-none border-t border-[#2d3543] bg-[#0a0c10] pb-[env(safe-area-inset-bottom)] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none md:h-[60dvh] md:max-w-[720px] md:border-x ${
             isExpanded
               ? "translate-y-0"
-              : "translate-y-[calc(100%_-_var(--drawer-peek,122px)_-_env(safe-area-inset-bottom))]"
+              : "translate-y-[calc(100%_-_env(safe-area-inset-bottom))]"
           }`}
         >
+          <LedgeSnowPile open={isExpanded} />
           <button
             ref={drawerToggleRef}
             type="button"
@@ -1138,10 +1089,11 @@ export function MonitorDashboard() {
             aria-controls="check-history-panel"
             className="group absolute bottom-full left-1/2 -mb-px inline-flex h-[34px] w-[112px] -translate-x-1/2 cursor-pointer items-center justify-center gap-2 font-mono text-[10px] font-medium tracking-[0.14em] uppercase text-[#8b96a8] transition-colors hover:text-[#eef2f6] focus-visible:text-[#eef2f6] focus-visible:outline-none"
           >
+            <TabSnowPile open={isExpanded} />
             <svg
               aria-hidden="true"
               viewBox="0 0 112 34"
-              className="pointer-events-none absolute inset-0 h-full w-full"
+              className="pointer-events-none absolute inset-0 z-[1] h-full w-full"
             >
               <polygon
                 points="0.5,34 0.5,9.5 9.5,0.5 102.5,0.5 111.5,9.5 111.5,34"
@@ -1160,11 +1112,7 @@ export function MonitorDashboard() {
             </span>
           </button>
 
-          <div ref={drawerHeaderRef} className="shrink-0">
-            <CountdownStrip
-              status={status}
-              remainingSeconds={remainingSeconds}
-            />
+          <div className="shrink-0">
             <LogColumnHeader />
           </div>
 
@@ -1179,7 +1127,6 @@ export function MonitorDashboard() {
             {checkLogPanel.kind === "expanded" ? (
               checkLogPanel.items.length === 0 ? (
                 <li
-                  ref={firstRowRef}
                   className="border-b border-[#191e26] bg-[#0a0c10] px-4 py-8 text-center font-mono text-[11px] text-[#556070]"
                 >
                   no checks recorded yet
@@ -1187,7 +1134,7 @@ export function MonitorDashboard() {
               ) : (
                 <>
                   {checkLogPanel.items.map((entry, index) => (
-                    <li key={entry.id} ref={index === 0 ? firstRowRef : undefined}>
+                    <li key={entry.id}>
                       <CheckLogRow entry={entry} />
                     </li>
                   ))}
@@ -1224,13 +1171,12 @@ export function MonitorDashboard() {
             ) : (
               <>
                 {status.latestCheck !== null ? (
-                  <li key={status.latestCheck.id} ref={firstRowRef}>
+                  <li key={status.latestCheck.id}>
                     <CheckLogRow entry={status.latestCheck} />
                   </li>
                 ) : (
                   <li
-                    ref={firstRowRef}
-                    className="border-b border-[#191e26] bg-[#0a0c10] px-4 py-3 font-mono text-[11px] text-[#556070]"
+                      className="border-b border-[#191e26] bg-[#0a0c10] px-4 py-3 font-mono text-[11px] text-[#556070]"
                   >
                     no checks recorded yet
                   </li>
