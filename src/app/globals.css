@@ -103,12 +103,12 @@
     -webkit-tap-highlight-color: transparent;
   }
 
-  .snow-pile-snowmen[data-phase="resting"] .snowmen-hit {
+  .snow-pile-snowmen:not([data-phase="scattering"]) .snowmen-hit {
     pointer-events: auto;
   }
 
-  .snow-pile-snowmen:not([data-phase="resting"]) .snowmen-names {
-    display: none;
+  .snow-pile-snowmen[data-phase="scattering"] .snowmen-names {
+    visibility: hidden;
   }
 
   .snowmen-name {
