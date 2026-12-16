@@ -7,6 +7,7 @@ import { runMonitorTick } from "@/lib/monitor-service";
 import { isAuthorizedBearer, jsonNoStore } from "../../_lib/route-helpers";
 
 export const dynamic = "force-dynamic";
+export const maxDuration = 60;
 
 const cronSecretSchema = z.string().trim().min(1);
 
