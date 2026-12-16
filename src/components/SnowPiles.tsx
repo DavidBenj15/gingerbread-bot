@@ -1,6 +1,6 @@
 "use client";
 
-import { type CSSProperties, useState } from "react";
+import { type CSSProperties, type ReactNode, useState } from "react";
 
 type SnowPhase = "resting" | "scattering" | "settling";
 
@@ -14,7 +14,7 @@ const LEDGE_LAST_PERCENT = 98.5;
 const LEDGE_MIN_DIAMETER_PX = 13;
 const LEDGE_DIAMETER_RANGE_PX = 7;
 const LEDGE_SINK_RATIO = 0.55;
-const LEDGE_WAVE_MS_PER_PERCENT = 4;
+const LEDGE_WAVE_MS_PER_PERCENT = 2.5;
 const LEDGE_WAVE_START_MS = 40;
 
 const TAB_CLUMPS = [
@@ -106,6 +106,83 @@ function buildLedge(): Clump[] {
 
 const LEDGE_PILE = buildLedge();
 
+const BANK_VIEWBOX_WIDTH = 1000;
+const BANK_HEIGHT_PX = 18;
+const BANK_POINT_COUNT = 23;
+const BANK_END_Y = 13;
+
+function buildBankPath(): string {
+  const random = createSeededRandom(2412);
+  const points = Array.from({ length: BANK_POINT_COUNT }, (_, index) => {
+    const x = (index / (BANK_POINT_COUNT - 1)) * BANK_VIEWBOX_WIDTH;
+    const swell = Math.sin(index * 0.9 + 0.6) * 2.6;
+    const y = Math.min(11, Math.max(1, 5.6 + swell + (random() - 0.5) * 4.2));
+    const isEnd = index === 0 || index === BANK_POINT_COUNT - 1;
+    return { x, y: isEnd ? BANK_END_Y : y };
+  });
+
+  const at = (index: number) =>
+    points[Math.min(points.length - 1, Math.max(0, index))] ?? { x: 0, y: 0 };
+
+  const first = at(0);
+  const segments = points.slice(0, -1).map((_, index) => {
+    const before = at(index - 1);
+    const start = at(index);
+    const end = at(index + 1);
+    const after = at(index + 2);
+    const control1 = {
+      x: start.x + (end.x - before.x) / 6,
+      y: start.y + (end.y - before.y) / 6,
+    };
+    const control2 = {
+      x: end.x - (after.x - start.x) / 6,
+      y: end.y - (after.y - start.y) / 6,
+    };
+    return `C${round(control1.x)} ${round(control1.y)} ${round(control2.x)} ${round(control2.y)} ${round(end.x)} ${round(end.y)}`;
+  });
+
+  return `M0 ${BANK_HEIGHT_PX} L0 ${round(first.y)} ${segments.join(" ")} L${BANK_VIEWBOX_WIDTH} ${BANK_HEIGHT_PX} Z`;
+}
+
+const BANK_PATH = buildBankPath();
+
+const MOUND_PATH =
+  "M9 8 C9 2.5 13 0.5 18 -1.5 C23 -3.6 27 -5.2 33 -5.6 C39 -6 43 -8.6 50 -9.4 C57 -10.2 61 -8.2 66 -7.6 C72 -7 76 -6.6 82 -4.8 C88 -3 94 -1.2 98 0.4 C102 2 103 4.5 103 8 Z";
+
+function SnowMound() {
+  return (
+    <svg viewBox="0 -12 112 20" className="snow-base snow-mound">
+      <defs>
+        <linearGradient id="snow-mound-fill" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#f4f7fb" />
+          <stop offset="0.55" stopColor="#e1e8f1" />
+          <stop offset="1" stopColor="#b9c6d8" />
+        </linearGradient>
+      </defs>
+      <path d={MOUND_PATH} fill="url(#snow-mound-fill)" />
+    </svg>
+  );
+}
+
+function SnowBank() {
+  return (
+    <svg
+      viewBox={`0 0 ${BANK_VIEWBOX_WIDTH} ${BANK_HEIGHT_PX}`}
+      preserveAspectRatio="none"
+      className="snow-base snow-bank"
+    >
+      <defs>
+        <linearGradient id="snow-bank-fill" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#f4f7fb" />
+          <stop offset="0.55" stopColor="#e1e8f1" />
+          <stop offset="1" stopColor="#b9c6d8" />
+        </linearGradient>
+      </defs>
+      <path d={BANK_PATH} fill="url(#snow-bank-fill)" />
+    </svg>
+  );
+}
+
 function useSnowPhase(open: boolean): SnowPhase {
   const [initialOpen] = useState(open);
   const [hasToggled, setHasToggled] = useState(false);
@@ -122,13 +199,16 @@ function SnowPile({
   clumps,
   phase,
   className,
+  base,
 }: {
   clumps: Clump[];
   phase: SnowPhase;
   className: string;
+  base?: ReactNode;
 }) {
   return (
     <span aria-hidden="true" data-phase={phase} className={className}>
+      {base}
       {clumps.map((clump, index) => (
         <span key={index} className="snow-clump" style={clump.style} />
       ))}
@@ -138,12 +218,26 @@ function SnowPile({
 
 export function TabSnowPile({ open }: { open: boolean }) {
   const phase = useSnowPhase(open);
-  return <SnowPile clumps={TAB_PILE} phase={phase} className="snow-pile snow-pile-tab" />;
+  return (
+    <SnowPile
+      clumps={TAB_PILE}
+      phase={phase}
+      className="snow-pile snow-pile-smooth snow-pile-tab"
+      base={<SnowMound />}
+    />
+  );
 }
 
 export function LedgeSnowPile({ open }: { open: boolean }) {
   const phase = useSnowPhase(open);
-  return <SnowPile clumps={LEDGE_PILE} phase={phase} className="snow-pile snow-pile-ledge" />;
+  return (
+    <SnowPile
+      clumps={LEDGE_PILE}
+      phase={phase}
+      className="snow-pile snow-pile-smooth snow-pile-ledge"
+      base={<SnowBank />}
+    />
+  );
 }
 
 const SNOWMEN_FLING_DELAY_MS = 170;
