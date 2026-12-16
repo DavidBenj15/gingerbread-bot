@@ -8,6 +8,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { ExternalLink } from "lucide-react";
 import { z } from "zod";
 import {
   LedgeSnowPile,
@@ -418,24 +419,6 @@ function ChevronIcon({ rotated }: { rotated: boolean }) {
   );
 }
 
-function ExternalLinkIcon() {
-  return (
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 16 16"
-      fill="none"
-      className="h-3 w-3 shrink-0"
-    >
-      <path
-        d="M6 3.5H12.5V10M12.5 3.5L5.5 10.5M10.5 12.5H3.5V5.5"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        strokeLinecap="square"
-      />
-    </svg>
-  );
-}
-
 function StatusHero({
   status,
   remainingSeconds,
@@ -523,7 +506,11 @@ function StatusHero({
             className="inline-flex min-h-[24px] items-center justify-end gap-1.5 border-b border-[#2c3b57] pb-px text-right font-text text-[11px] text-[#8b96a8] transition-colors hover:border-[#eef2f6] hover:text-[#eef2f6]"
           >
             <span>aerie real soft piping pj pant · gingerbread</span>
-            <ExternalLinkIcon />
+            <ExternalLink
+              aria-hidden="true"
+              strokeWidth={2}
+              className="h-3 w-3 shrink-0"
+            />
           </a>
         </div>
       </div>
