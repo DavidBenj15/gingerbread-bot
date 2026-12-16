@@ -503,14 +503,21 @@ function StatusHero({
             href={PRODUCT_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex min-h-[24px] items-center justify-end gap-1.5 border-b border-[#2c3b57] pb-px text-right font-text text-[11px] text-[#8b96a8] transition-colors hover:border-[#eef2f6] hover:text-[#eef2f6]"
+            className="group py-1 text-right font-text text-[11px] leading-[1.9] text-[#8b96a8] transition-colors hover:text-[#eef2f6]"
           >
-            <span>aerie real soft piping pj pant · gingerbread</span>
-            <ExternalLink
-              aria-hidden="true"
-              strokeWidth={2}
-              className="h-3 w-3 shrink-0"
-            />
+            <span className="product-link-line">
+              aerie real soft piping pj pant
+            </span>
+            <span className="product-link-line hidden sm:inline"> · </span>
+            <br className="sm:hidden" />
+            <span className="whitespace-nowrap">
+              <span className="product-link-line">gingerbread</span>
+              <ExternalLink
+                aria-hidden="true"
+                strokeWidth={2}
+                className="ml-1.5 inline-block h-3 w-3 align-[-1px]"
+              />
+            </span>
           </a>
         </div>
       </div>
