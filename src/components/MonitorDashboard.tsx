@@ -145,21 +145,23 @@ const LOG_ROW_STYLES: Record<
   { row: string; status: string; badge: string }
 > = {
   green: {
-    row: "border-[#1d4d3e] bg-[#081d17] before:bg-[#56b894]",
+    row: "border-b-[#1b4738] bg-[#0b231b]",
     status: "text-[#96dfc2]",
-    badge: "border-[#1d4d3e] bg-[#0f2e24] text-[#96dfc2]",
+    badge: "border-[#1b4738] bg-[#0f2e24] text-[#96dfc2]",
   },
   gray: {
-    row: "border-[#1d222b] bg-[#0c0f14] before:bg-[#4c5666]",
-    status: "text-[#b7c0ce]",
-    badge: "border-[#2d3543] bg-[#0f131a] text-[#b7c0ce]",
+    row: "border-b-[#191e26] bg-[#0a0c10]",
+    status: "text-[#9aa5b5]",
+    badge: "border-[#2d3543] bg-[#0f131a] text-[#9aa5b5]",
   },
   amber: {
-    row: "border-[#4a3519] bg-[#1c150b] before:bg-[#b88846]",
+    row: "border-b-[#463218] bg-[#1f160a]",
     status: "text-[#dfb982]",
-    badge: "border-[#4a3519] bg-[#2a1f0f] text-[#dfb982]",
+    badge: "border-[#463218] bg-[#2a1f0f] text-[#dfb982]",
   },
 };
+
+const EASTERN_TIME_ZONE = "America/New_York";
 
 function isAbortError(error: unknown): boolean {
   return error instanceof Error && error.name === "AbortError";
@@ -263,13 +265,21 @@ function toIsoTimestamp(timestampMs: number): string | undefined {
     : undefined;
 }
 
-function formatLocalTimestamp(timestampMs: number): string {
+function getEasternYear(date: Date): string {
+  return new Intl.DateTimeFormat("en-US", {
+    timeZone: EASTERN_TIME_ZONE,
+    year: "numeric",
+  }).format(date);
+}
+
+function formatEasternTimestamp(timestampMs: number): string {
   if (!Number.isFinite(timestampMs)) {
     return "unknown time";
   }
   const date = new Date(timestampMs);
-  const sameYear = date.getFullYear() === new Date().getFullYear();
-  return new Intl.DateTimeFormat(undefined, {
+  const sameYear = getEasternYear(date) === getEasternYear(new Date());
+  return new Intl.DateTimeFormat("en-US", {
+    timeZone: EASTERN_TIME_ZONE,
     month: "short",
     day: "numeric",
     ...(sameYear ? {} : { year: "numeric" }),
@@ -279,15 +289,17 @@ function formatLocalTimestamp(timestampMs: number): string {
   }).format(date);
 }
 
-function formatMobileTimestamp(timestampMs: number): string {
+function formatEasternCompactTimestamp(timestampMs: number): string {
   if (!Number.isFinite(timestampMs)) {
     return "--:--:--";
   }
-  return new Intl.DateTimeFormat(undefined, {
+  return new Intl.DateTimeFormat("en-US", {
+    timeZone: EASTERN_TIME_ZONE,
     hour: "2-digit",
     minute: "2-digit",
     second: "2-digit",
     hour12: false,
+    hourCycle: "h23",
   }).format(new Date(timestampMs));
 }
 
@@ -467,7 +479,7 @@ function StatusHero({
             <span aria-hidden="true"> · </span>
             <span>
               {status.restockedAt !== null
-                ? formatLocalTimestamp(status.restockedAt)
+                ? `${formatEasternTimestamp(status.restockedAt)} ET`
                 : "JUST DETECTED"}
             </span>
           </div>
@@ -566,12 +578,9 @@ function CountdownStrip({
 
 function LogColumnHeader() {
   return (
-    <div className="border-b border-[#1d222b] bg-[#07090c]">
-      <div className="mx-4 grid grid-cols-[96px_1fr] gap-x-3 border-x border-transparent px-3.5 py-2 font-mono text-[10px] font-medium tracking-[0.12em] uppercase text-[#556070] sm:grid-cols-[155px_155px_1fr]">
-        <span>TIME</span>
-        <span>STATUS</span>
-        <span className="hidden sm:block">DETAIL</span>
-      </div>
+    <div className="grid grid-cols-[112px_1fr] gap-x-4 border-b border-[#252b36] bg-[#07080b] px-4 py-2 font-mono text-[10px] font-medium tracking-[0.12em] uppercase text-[#556070] sm:grid-cols-[190px_1fr]">
+      <span>TIME (ET)</span>
+      <span>STATUS</span>
     </div>
   );
 }
@@ -581,12 +590,12 @@ function CheckLogRow({ entry }: { entry: CheckLogView }) {
   const summary = formatCheckRowSummary(entry);
   const isoTimestamp = toIsoTimestamp(entry.createdAt);
   const fullTimestamp = isoTimestamp
-    ? new Date(entry.createdAt).toLocaleString()
+    ? `${formatEasternTimestamp(entry.createdAt)} ET`
     : undefined;
 
   return (
     <div
-      className={`log-row relative grid grid-cols-[96px_1fr] items-start gap-x-3 gap-y-1 rounded-none border px-3.5 py-2.5 before:absolute before:inset-y-0 before:left-0 before:w-[3px] sm:grid-cols-[155px_155px_1fr] sm:items-center ${styles.row}`}
+      className={`grid grid-cols-[112px_1fr] items-center gap-x-4 border-b px-4 py-3 sm:grid-cols-[190px_1fr] ${styles.row}`}
     >
       <time
         dateTime={isoTimestamp}
@@ -594,20 +603,19 @@ function CheckLogRow({ entry }: { entry: CheckLogView }) {
         className="font-mono text-[11px] whitespace-nowrap text-[#8b96a8] tabular-nums"
       >
         <span className="sm:hidden">
-          {formatMobileTimestamp(entry.createdAt)}
+          {formatEasternCompactTimestamp(entry.createdAt)}
         </span>
         <span className="hidden sm:inline">
-          {formatLocalTimestamp(entry.createdAt)}
+          {formatEasternTimestamp(entry.createdAt)}
         </span>
       </time>
 
-      <span
-        className={`font-mono text-[11px] font-semibold tracking-[0.04em] uppercase ${styles.status}`}
-      >
-        {summary}
-      </span>
-
-      <div className="col-start-2 flex flex-wrap items-center gap-1.5 font-mono text-[11px] leading-[1.4] break-words text-[#8b96a8] sm:col-start-auto">
+      <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+        <span
+          className={`font-mono text-[11px] font-semibold tracking-[0.04em] uppercase ${styles.status}`}
+        >
+          {summary}
+        </span>
         {entry.matchedSizes.map((size) => (
           <span
             key={size}
@@ -616,11 +624,6 @@ function CheckLogRow({ entry }: { entry: CheckLogView }) {
             {size}
           </span>
         ))}
-        {entry.detail.trim().length > 0 ? (
-          <span>{entry.detail}</span>
-        ) : entry.matchedSizes.length === 0 ? (
-          <span>—</span>
-        ) : null}
       </div>
     </div>
   );
@@ -640,6 +643,10 @@ export function MonitorDashboard() {
   const syncTopControllerRef = useRef<AbortController | null>(null);
   const loadMoreInFlightRef = useRef(false);
   const drawerToggleRef = useRef<HTMLButtonElement | null>(null);
+  const drawerRef = useRef<HTMLElement | null>(null);
+  const drawerHeaderRef = useRef<HTMLDivElement | null>(null);
+  const firstRowRef = useRef<HTMLLIElement | null>(null);
+  const listRef = useRef<HTMLUListElement | null>(null);
   const checkLogPanelRef = useRef<CheckLogPanelState>(checkLogPanel);
   checkLogPanelRef.current = checkLogPanel;
 
@@ -895,6 +902,9 @@ export function MonitorDashboard() {
     syncTopControllerRef.current?.abort();
     syncTopControllerRef.current = null;
     loadMoreInFlightRef.current = false;
+    if (listRef.current !== null) {
+      listRef.current.scrollTop = 0;
+    }
     setCheckLogPanel({ kind: "collapsed" });
   }, []);
 
@@ -943,6 +953,39 @@ export function MonitorDashboard() {
   }, [refreshStatus]);
 
   const isExpanded = checkLogPanel.kind !== "collapsed";
+  const statusLatestCheckId =
+    monitorState.kind === "ready"
+      ? (monitorState.status.latestCheck?.id ?? null)
+      : null;
+  const firstRowKey =
+    checkLogPanel.kind === "expanded"
+      ? `expanded:${checkLogPanel.items[0]?.id ?? "empty"}`
+      : `peek:${statusLatestCheckId ?? "empty"}`;
+
+  useEffect(() => {
+    const drawerEl = drawerRef.current;
+    const headerEl = drawerHeaderRef.current;
+    const firstRowEl = firstRowRef.current;
+    if (drawerEl === null || headerEl === null || firstRowEl === null) {
+      return;
+    }
+    const updatePeek = () => {
+      const peekHeight = Math.ceil(
+        drawerEl.clientTop + headerEl.offsetHeight + firstRowEl.offsetHeight,
+      );
+      drawerEl.style.setProperty("--drawer-peek", `${peekHeight}px`);
+    };
+    updatePeek();
+    if (typeof ResizeObserver === "undefined") {
+      return;
+    }
+    const observer = new ResizeObserver(updatePeek);
+    observer.observe(headerEl);
+    observer.observe(firstRowEl);
+    return () => {
+      observer.disconnect();
+    };
+  }, [firstRowKey, monitorState.kind]);
 
   useEffect(() => {
     if (!isExpanded) {
@@ -1067,18 +1110,25 @@ export function MonitorDashboard() {
     <>
       <StatusHero status={status} refreshError={refreshError} />
 
-      {isExpanded ? (
-        <div
-          aria-hidden="true"
-          onClick={closeChecksDrawer}
-          className="fixed inset-0 z-30 touch-none bg-[#040507]/75 md:hidden"
-        />
-      ) : null}
+      <div
+        aria-hidden="true"
+        onClick={closeChecksDrawer}
+        className={`fixed inset-0 z-30 bg-black/80 transition-opacity duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
+          isExpanded
+            ? "pointer-events-auto touch-none opacity-100"
+            : "pointer-events-none opacity-0"
+        }`}
+      />
 
       <div className="pointer-events-none fixed inset-x-0 bottom-0 z-40 flex justify-center">
         <section
+          ref={drawerRef}
           aria-label="Check log drawer"
-          className="pointer-events-auto relative flex max-h-[52dvh] w-full max-w-[720px] flex-col rounded-none border-t border-[#2d3543] bg-[#0a0c10] pb-[env(safe-area-inset-bottom)] sm:max-h-[56dvh] md:border-x"
+          className={`pointer-events-auto relative flex h-[76dvh] w-full flex-col rounded-none border-t border-[#2d3543] bg-[#0a0c10] pb-[env(safe-area-inset-bottom)] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none md:h-[60dvh] md:max-w-[720px] md:border-x ${
+            isExpanded
+              ? "translate-y-0"
+              : "translate-y-[calc(100%_-_var(--drawer-peek,122px)_-_env(safe-area-inset-bottom))]"
+          }`}
         >
           <button
             ref={drawerToggleRef}
@@ -1086,13 +1136,31 @@ export function MonitorDashboard() {
             onClick={handleToggleChecks}
             aria-expanded={isExpanded}
             aria-controls="check-history-panel"
-            className="absolute bottom-full left-1/2 -mb-px inline-flex min-h-[36px] -translate-x-1/2 cursor-pointer items-center gap-2 rounded-none border border-[#2d3543] border-b-[#0a0c10] bg-[#0a0c10] px-5 font-mono text-[10px] font-medium tracking-[0.14em] uppercase text-[#8b96a8] transition-colors hover:border-b-[#0f131a] hover:bg-[#0f131a] hover:text-[#eef2f6] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#8b96a8]"
+            className="group absolute bottom-full left-1/2 -mb-px inline-flex h-[34px] w-[112px] -translate-x-1/2 cursor-pointer items-center justify-center gap-2 font-mono text-[10px] font-medium tracking-[0.14em] uppercase text-[#8b96a8] transition-colors hover:text-[#eef2f6] focus-visible:text-[#eef2f6] focus-visible:outline-none"
           >
-            <span>LOG</span>
-            <ChevronIcon rotated={isExpanded} />
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 112 34"
+              className="pointer-events-none absolute inset-0 h-full w-full"
+            >
+              <polygon
+                points="0.5,34 0.5,9.5 9.5,0.5 102.5,0.5 111.5,9.5 111.5,34"
+                className="fill-[#0a0c10] transition-colors duration-150 group-hover:fill-[#11151d] group-focus-visible:fill-[#11151d]"
+              />
+              <path
+                d="M0.5 34V9.5L9.5 0.5H102.5L111.5 9.5V34"
+                fill="none"
+                strokeWidth="1"
+                className="stroke-[#2d3543] transition-colors duration-150 group-hover:stroke-[#475366] group-focus-visible:stroke-[#8b96a8]"
+              />
+            </svg>
+            <span className="relative z-10">LOG</span>
+            <span className="relative z-10 inline-flex">
+              <ChevronIcon rotated={isExpanded} />
+            </span>
           </button>
 
-          <div className="shrink-0">
+          <div ref={drawerHeaderRef} className="shrink-0">
             <CountdownStrip
               status={status}
               remainingSeconds={remainingSeconds}
@@ -1100,58 +1168,30 @@ export function MonitorDashboard() {
             <LogColumnHeader />
           </div>
 
-          {!isExpanded ? (
-            <div className="px-4 py-2.5">
-              {status.latestCheck !== null ? (
-                <CheckLogRow entry={status.latestCheck} />
-              ) : (
-                <p className="px-3.5 py-2 font-mono text-[11px] text-[#556070]">
-                  no checks recorded yet
-                </p>
-              )}
-            </div>
-          ) : null}
-
-          <div
+          <ul
+            ref={listRef}
             id="check-history-panel"
-            aria-hidden={!isExpanded}
-            className={isExpanded ? "flex min-h-0 flex-1 flex-col" : "hidden"}
+            onScroll={isExpanded ? handleChecksScroll : undefined}
+            className={`min-h-0 flex-1 space-y-0 ${
+              isExpanded ? "overflow-y-auto overscroll-contain" : "overflow-hidden"
+            }`}
           >
-            {checkLogPanel.kind === "expanded_loading" ? (
-              <p className="px-4 py-8 text-center font-mono text-[11px] tracking-[0.06em] uppercase text-[#8b96a8]">
-                loading check history...
-              </p>
-            ) : checkLogPanel.kind === "expanded_error" ? (
-              <div className="p-4">
-                <div className="rounded-none border border-[#4a3519] bg-[#1c150b] p-4 text-center">
-                  <p className="font-mono text-[11px] text-[#dfb982]">
-                    {checkLogPanel.message}
-                  </p>
-                  <button
-                    type="button"
-                    onClick={() => void loadFirstChecksPage()}
-                    className="mt-3 inline-flex min-h-[44px] cursor-pointer items-center justify-center rounded-none border border-[#2d3543] bg-[#0f131a] px-4 font-mono text-[11px] font-medium tracking-[0.1em] uppercase text-[#eef2f6] transition-colors hover:border-[#8b96a8] hover:bg-[#161c26]"
-                  >
-                    retry
-                  </button>
-                </div>
-              </div>
-            ) : checkLogPanel.kind === "expanded" ? (
+            {checkLogPanel.kind === "expanded" ? (
               checkLogPanel.items.length === 0 ? (
-                <p className="px-4 py-8 text-center font-mono text-[11px] text-[#556070]">
-                  no checks recorded yet
-                </p>
-              ) : (
-                <ul
-                  onScroll={handleChecksScroll}
-                  className="min-h-0 flex-1 space-y-1.5 overflow-y-auto overscroll-contain px-4 py-2.5"
+                <li
+                  ref={firstRowRef}
+                  className="border-b border-[#191e26] bg-[#0a0c10] px-4 py-8 text-center font-mono text-[11px] text-[#556070]"
                 >
-                  {checkLogPanel.items.map((entry) => (
-                    <li key={entry.id}>
+                  no checks recorded yet
+                </li>
+              ) : (
+                <>
+                  {checkLogPanel.items.map((entry, index) => (
+                    <li key={entry.id} ref={index === 0 ? firstRowRef : undefined}>
                       <CheckLogRow entry={entry} />
                     </li>
                   ))}
-                  <li className="pt-1">
+                  <li className="px-4 py-3">
                     {checkLogPanel.hasMore &&
                     checkLogPanel.nextCursor !== null ? (
                       <div className="flex flex-col items-center gap-2">
@@ -1174,15 +1214,51 @@ export function MonitorDashboard() {
                         </button>
                       </div>
                     ) : (
-                      <p className="py-2 text-center font-mono text-[10px] tracking-[0.1em] uppercase text-[#556070]">
+                      <p className="py-1 text-center font-mono text-[10px] tracking-[0.1em] uppercase text-[#556070]">
                         end of history
                       </p>
                     )}
                   </li>
-                </ul>
+                </>
               )
-            ) : null}
-          </div>
+            ) : (
+              <>
+                {status.latestCheck !== null ? (
+                  <li key={status.latestCheck.id} ref={firstRowRef}>
+                    <CheckLogRow entry={status.latestCheck} />
+                  </li>
+                ) : (
+                  <li
+                    ref={firstRowRef}
+                    className="border-b border-[#191e26] bg-[#0a0c10] px-4 py-3 font-mono text-[11px] text-[#556070]"
+                  >
+                    no checks recorded yet
+                  </li>
+                )}
+
+                {checkLogPanel.kind === "expanded_loading" ? (
+                  <li className="px-4 py-8 text-center font-mono text-[11px] tracking-[0.06em] uppercase text-[#8b96a8]">
+                    loading check history...
+                  </li>
+                ) : checkLogPanel.kind === "expanded_error" ? (
+                  <li className="p-4">
+                    <div className="rounded-none border border-[#4a3519] bg-[#1c150b] p-4 text-center">
+                      <p className="font-mono text-[11px] text-[#dfb982]">
+                        {checkLogPanel.message}
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => void loadFirstChecksPage()}
+                        className="mt-3 inline-flex min-h-[44px] cursor-pointer items-center justify-center rounded-none border border-[#2d3543] bg-[#0f131a] px-4 font-mono text-[11px] font-medium tracking-[0.1em] uppercase text-[#eef2f6] transition-colors hover:border-[#8b96a8] hover:bg-[#161c26]"
+                      >
+                        retry
+                      </button>
+                    </div>
+                  </li>
+                ) : null}
+              </>
+            )}
+          </ul>
         </section>
       </div>
     </>
