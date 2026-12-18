@@ -21,6 +21,7 @@ export interface MonitorState {
   monitoringStartedAt: number;
   restockedAt: number | null;
   restockedSizes: readonly string[];
+  foundSizes: readonly string[];
   recipient1SentAt: number | null;
   recipient2SentAt: number | null;
   notifyAttempts: number;

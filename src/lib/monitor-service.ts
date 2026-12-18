@@ -65,6 +65,34 @@ async function safeSendEmail(
   }
 }
 
+function sizeKey(size: string): string {
+  return size.trim().toLowerCase();
+}
+
+function sizesNotIn(
+  sizes: readonly string[],
+  excluded: readonly string[],
+): string[] {
+  const excludedKeys = new Set(excluded.map(sizeKey));
+  return sizes.filter((size) => !excludedKeys.has(sizeKey(size)));
+}
+
+function mergeSizes(
+  existing: readonly string[],
+  added: readonly string[],
+): string[] {
+  return [...existing, ...sizesNotIn(added, existing)];
+}
+
+function statusAfterDelivery(
+  config: AppConfig,
+  foundSizes: readonly string[],
+): MonitorStatus {
+  return sizesNotIn(config.targetSizes, foundSizes).length === 0
+    ? "completed"
+    : "monitoring";
+}
+
 function computeNotificationState(
   recipient1SentAt: number | null,
   recipient2SentAt: number | null,
@@ -84,15 +112,20 @@ function formatDeliveryDetail(params: {
   attempt: number;
   maxAttempts: number;
   failedRecipients: readonly FailedRecipient[];
+  stillWatching: readonly string[];
 }): string {
   const base = `In stock: ${params.sizes.join(", ")}; notifications: ${params.notificationState} (attempt ${params.attempt}/${params.maxAttempts})`;
+  const watching =
+    params.stillWatching.length > 0
+      ? `; still watching: ${params.stillWatching.join(", ")}`
+      : "";
   if (params.failedRecipients.length === 0) {
-    return base;
+    return `${base}${watching}`;
   }
   const failures = params.failedRecipients
     .map((entry) => `recipient ${entry.recipientIndex}: ${entry.error}`)
     .join("; ");
-  return `${base}; failed: ${failures}`;
+  return `${base}${watching}; failed: ${failures}`;
 }
 
 async function deliverUnsentRestockEmails(params: {
@@ -215,8 +248,9 @@ async function handleFailureOutcome(params: {
     state: {
       status: "monitoring",
       monitoringStartedAt: state.monitoringStartedAt,
-      restockedAt: null,
-      restockedSizes: [],
+      restockedAt: state.restockedAt,
+      restockedSizes: state.restockedSizes,
+      foundSizes: state.foundSizes,
       recipient1SentAt: null,
       recipient2SentAt: null,
       notifyAttempts: 0,
@@ -320,7 +354,9 @@ async function handleMonitoringTick(params: {
     }
   }
 
-  if (parseResult.inStockSizes.length === 0) {
+  const newSizes = sizesNotIn(parseResult.inStockSizes, state.foundSizes);
+
+  if (newSizes.length === 0) {
     let recoverySuffix = "";
     if (state.outageAlertSentAt !== null) {
       const recoveryResult = await safeSendEmail(
@@ -338,17 +374,24 @@ async function handleMonitoringTick(params: {
           : `; recovery alert failed: ${recoveryResult.error}`;
     }
 
+    const foundKeys = new Set(state.foundSizes.map(sizeKey));
     const sizeSummary = parseResult.checkedSizes
+      .filter((sku) => !foundKeys.has(sizeKey(sku.sizeName)))
       .map((sku) => `${sku.sizeName} (level ${sku.level})`)
       .join(", ");
-    const detail = `Out of stock: ${sizeSummary}${recoverySuffix}`;
+    const alreadyFound =
+      state.foundSizes.length > 0
+        ? `; already found: ${state.foundSizes.join(", ")}`
+        : "";
+    const detail = `Out of stock: ${sizeSummary}${alreadyFound}${recoverySuffix}`;
 
     await commitMonitorTransition(db, {
       state: {
         status: "monitoring",
         monitoringStartedAt: state.monitoringStartedAt,
-        restockedAt: null,
-        restockedSizes: [],
+        restockedAt: state.restockedAt,
+        restockedSizes: state.restockedSizes,
+        foundSizes: state.foundSizes,
         recipient1SentAt: null,
         recipient2SentAt: null,
         notifyAttempts: 0,
@@ -377,10 +420,13 @@ async function handleMonitoringTick(params: {
     };
   }
 
+  const foundSizes = mergeSizes(state.foundSizes, newSizes);
+  const stillWatching = sizesNotIn(config.targetSizes, foundSizes);
+
   const delivery = await deliverUnsentRestockEmails({
     config,
     sendEmail,
-    sizes: parseResult.inStockSizes,
+    sizes: newSizes,
     detectedAtMs: nowMs,
     nowMs,
     recipient1SentAt: null,
@@ -394,7 +440,7 @@ async function handleMonitoringTick(params: {
         to: config.adminEmail,
         productUrl: config.aeProductUrl,
         productId: config.aeProductId,
-        sizes: parseResult.inStockSizes,
+        sizes: newSizes,
         detectedAtMs: nowMs,
       }),
     );
@@ -404,7 +450,7 @@ async function handleMonitoringTick(params: {
   const finalAttempt = notifyAttempts >= config.maxNotifyRetries;
   const nextStatus: MonitorStatus =
     delivery.notificationState === "sent" || finalAttempt
-      ? "completed"
+      ? statusAfterDelivery(config, foundSizes)
       : "restocked_retrying";
 
   if (delivery.failedRecipients.length > 0) {
@@ -414,7 +460,7 @@ async function handleMonitoringTick(params: {
         to: config.adminEmail,
         productUrl: config.aeProductUrl,
         productId: config.aeProductId,
-        sizes: parseResult.inStockSizes,
+        sizes: newSizes,
         failedRecipients: delivery.failedRecipients,
         attempt: notifyAttempts,
         maxAttempts: config.maxNotifyRetries,
@@ -424,11 +470,12 @@ async function handleMonitoringTick(params: {
   }
 
   const detail = formatDeliveryDetail({
-    sizes: parseResult.inStockSizes,
+    sizes: newSizes,
     notificationState: delivery.notificationState,
     attempt: notifyAttempts,
     maxAttempts: config.maxNotifyRetries,
     failedRecipients: delivery.failedRecipients,
+    stillWatching,
   });
 
   await commitMonitorTransition(db, {
@@ -436,7 +483,8 @@ async function handleMonitoringTick(params: {
       status: nextStatus,
       monitoringStartedAt: state.monitoringStartedAt,
       restockedAt: nowMs,
-      restockedSizes: parseResult.inStockSizes,
+      restockedSizes: newSizes,
+      foundSizes,
       recipient1SentAt: delivery.recipient1SentAt,
       recipient2SentAt: delivery.recipient2SentAt,
       notifyAttempts,
@@ -450,7 +498,7 @@ async function handleMonitoringTick(params: {
       createdAt: nowMs,
       outcome: "in_stock",
       notificationState: delivery.notificationState,
-      matchedSizes: parseResult.inStockSizes,
+      matchedSizes: newSizes,
       detail,
     },
   });
@@ -460,7 +508,7 @@ async function handleMonitoringTick(params: {
     outcome: "in_stock",
     status: nextStatus,
     notificationState: delivery.notificationState,
-    matchedSizes: parseResult.inStockSizes,
+    matchedSizes: newSizes,
     detail,
   };
 }
@@ -494,7 +542,7 @@ async function handleRetryTick(params: {
   const finalAttempt = notifyAttempts >= config.maxNotifyRetries;
   const nextStatus: MonitorStatus =
     delivery.notificationState === "sent" || finalAttempt
-      ? "completed"
+      ? statusAfterDelivery(config, state.foundSizes)
       : "restocked_retrying";
 
   if (delivery.failedRecipients.length > 0 && finalAttempt) {
@@ -519,11 +567,12 @@ async function handleRetryTick(params: {
     attempt: notifyAttempts,
     maxAttempts: config.maxNotifyRetries,
     failedRecipients: delivery.failedRecipients,
+    stillWatching: sizesNotIn(config.targetSizes, state.foundSizes),
   });
 
   const deliveryImproved = delivery.notificationState !== prevNotificationState;
   const logMutation: CheckLogMutation | null =
-    deliveryImproved || nextStatus === "completed"
+    deliveryImproved || nextStatus !== "restocked_retrying"
       ? {
           kind: "update_latest_in_stock",
           notificationState: delivery.notificationState,
@@ -537,6 +586,7 @@ async function handleRetryTick(params: {
       monitoringStartedAt: state.monitoringStartedAt,
       restockedAt: state.restockedAt,
       restockedSizes: state.restockedSizes,
+      foundSizes: state.foundSizes,
       recipient1SentAt: delivery.recipient1SentAt,
       recipient2SentAt: delivery.recipient2SentAt,
       notifyAttempts,

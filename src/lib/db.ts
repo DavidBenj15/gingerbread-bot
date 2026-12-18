@@ -39,6 +39,7 @@ const monitorStateRowSchema = z.object({
   monitoring_started_at: z.number(),
   restocked_at: z.number().nullable(),
   restocked_sizes_json: z.string(),
+  found_sizes_json: z.string(),
   recipient_1_sent_at: z.number().nullable(),
   recipient_2_sent_at: z.number().nullable(),
   notify_attempts: z.number(),
@@ -92,6 +93,7 @@ function parseMonitorStateRow(row: Row): MonitorState {
     monitoringStartedAt: parsed.monitoring_started_at,
     restockedAt: parsed.restocked_at,
     restockedSizes: parseStringArrayJson(parsed.restocked_sizes_json),
+    foundSizes: parseStringArrayJson(parsed.found_sizes_json),
     recipient1SentAt: parsed.recipient_1_sent_at,
     recipient2SentAt: parsed.recipient_2_sent_at,
     notifyAttempts: parsed.notify_attempts,
@@ -151,6 +153,7 @@ export async function ensureSchema(
         monitoring_started_at INTEGER NOT NULL,
         restocked_at INTEGER,
         restocked_sizes_json TEXT NOT NULL DEFAULT '[]',
+        found_sizes_json TEXT NOT NULL DEFAULT '[]',
         recipient_1_sent_at INTEGER,
         recipient_2_sent_at INTEGER,
         notify_attempts INTEGER NOT NULL DEFAULT 0,
@@ -183,6 +186,27 @@ export async function ensureSchema(
     ],
     "write",
   );
+  await addFoundSizesColumn(client);
+}
+
+async function addFoundSizesColumn(client: Client): Promise<void> {
+  const columns = await client.execute("PRAGMA table_info(monitor_state)");
+  if (columns.rows.some((row) => row.name === "found_sizes_json")) {
+    return;
+  }
+  try {
+    await client.batch(
+      [
+        `ALTER TABLE monitor_state ADD COLUMN found_sizes_json TEXT NOT NULL DEFAULT '[]'`,
+        `UPDATE monitor_state SET found_sizes_json = restocked_sizes_json WHERE status <> 'monitoring'`,
+      ],
+      "write",
+    );
+  } catch (error) {
+    if (!(error instanceof Error && /duplicate column/i.test(error.message))) {
+      throw error;
+    }
+  }
 }
 
 /**
@@ -234,6 +258,7 @@ export async function readMonitorState(client: Client): Promise<MonitorState> {
       monitoring_started_at,
       restocked_at,
       restocked_sizes_json,
+      found_sizes_json,
       recipient_1_sent_at,
       recipient_2_sent_at,
       notify_attempts,
@@ -266,6 +291,7 @@ export async function commitMonitorTransition(
       monitoring_started_at = ?,
       restocked_at = ?,
       restocked_sizes_json = ?,
+      found_sizes_json = ?,
       recipient_1_sent_at = ?,
       recipient_2_sent_at = ?,
       notify_attempts = ?,
@@ -279,6 +305,7 @@ export async function commitMonitorTransition(
       state.monitoringStartedAt,
       state.restockedAt,
       JSON.stringify(state.restockedSizes),
+      JSON.stringify(state.foundSizes),
       state.recipient1SentAt,
       state.recipient2SentAt,
       state.notifyAttempts,
@@ -366,6 +393,7 @@ export async function resetMonitorState(
           monitoring_started_at = excluded.monitoring_started_at,
           restocked_at = NULL,
           restocked_sizes_json = '[]',
+          found_sizes_json = '[]',
           recipient_1_sent_at = NULL,
           recipient_2_sent_at = NULL,
           notify_attempts = 0,
@@ -400,6 +428,7 @@ export async function getStatusSnapshot(
         monitoring_started_at,
         restocked_at,
         restocked_sizes_json,
+        found_sizes_json,
         recipient_1_sent_at,
         recipient_2_sent_at,
         notify_attempts,
@@ -432,7 +461,8 @@ export async function getStatusSnapshot(
   const latestRow = latestLogResult?.rows[0];
   const latestCheck = latestRow ? toCheckLogView(parseCheckLogRow(latestRow)) : null;
 
-  const available = state.status !== "monitoring";
+  const available =
+    state.foundSizes.length > 0 || state.status !== "monitoring";
   const nextCheckAt =
     state.status === "monitoring" && state.lastCheckedAt !== null
       ? state.lastCheckedAt + options.checkIntervalSeconds * 1000
@@ -447,7 +477,8 @@ export async function getStatusSnapshot(
     lastCheckedAt: state.lastCheckedAt,
     nextCheckAt,
     restockedAt: state.restockedAt,
-    restockedSizes: state.restockedSizes,
+    restockedSizes:
+      state.foundSizes.length > 0 ? state.foundSizes : state.restockedSizes,
     consecutiveFailures: state.consecutiveFailures,
     latestCheck,
   };

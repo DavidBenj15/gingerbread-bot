@@ -467,6 +467,12 @@ function StatusHero({
                 ? `${formatEasternTimestamp(status.restockedAt)} ET`
                 : "just detected"}
             </span>
+            {status.status === "monitoring" ? (
+              <span className="block pt-1 text-[#8fb3ad]">
+                still watching:{" "}
+                {remainingTargetSizes(status).join(", ")}
+              </span>
+            ) : null}
           </div>
         ) : null}
       </div>
@@ -527,6 +533,15 @@ function StatusHero({
   );
 }
 
+function remainingTargetSizes(status: StatusResponse): string[] {
+  const found = new Set(
+    status.restockedSizes.map((size) => size.trim().toLowerCase()),
+  );
+  return status.targetSizes.filter(
+    (size) => !found.has(size.trim().toLowerCase()),
+  );
+}
+
 function CountdownStatus({
   status,
   remainingSeconds,
@@ -536,7 +551,9 @@ function CountdownStatus({
 }) {
   let content: ReactNode;
 
-  if (status.status !== "monitoring") {
+  if (status.status === "restocked_retrying") {
+    content = "sending alerts...";
+  } else if (status.status !== "monitoring") {
     content = "monitoring stopped";
   } else if (status.nextCheckAt === null || remainingSeconds === null) {
     content = "waiting for first check";

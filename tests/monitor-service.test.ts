@@ -709,3 +709,253 @@ describe("monitor-service with real libsql DB", () => {
 function configAdminEmail(): AppConfig["adminEmail"] {
   return makeConfig().adminEmail;
 }
+
+function buildPdpHtml(
+  productId: string,
+  sizes: readonly { name: string; inStock: boolean }[],
+): string {
+  const skus = sizes.map((size, index) => ({
+    skuId: `sku-${index + 1}`,
+    sizeName: size.name,
+    level: size.inStock ? 0 : 2,
+  }));
+  const payload = {
+    data: { id: productId, type: "pdp" },
+    included: [
+      {
+        id: productId,
+        type: "product",
+        attributes: { hasInventory: true },
+        relationships: {
+          skus: { data: skus.map((sku) => ({ id: sku.skuId, type: "sku" })) },
+        },
+      },
+      ...skus.map((sku) => ({
+        id: sku.skuId,
+        type: "sku",
+        attributes: { sizeName: sku.sizeName },
+        relationships: {
+          inventory: { data: { id: sku.skuId, type: "sku-inventory" } },
+        },
+      })),
+      ...skus.map((sku) => ({
+        id: sku.skuId,
+        type: "sku-inventory",
+        attributes: { level: sku.level },
+      })),
+    ],
+  };
+  return `<!DOCTYPE html><html><body><script type="fastboot/shoebox" id="shoebox-pdp">${JSON.stringify(payload)}</script></body></html>`;
+}
+
+describe("per-size tracking", () => {
+  const productId = "0496_1770_201";
+
+  function twoSizeConfig(overrides: Partial<AppConfig> = {}): AppConfig {
+    return makeConfig({ aeProductId: productId, targetSizes: ["XS", "S"], ...overrides });
+  }
+
+  function page(xs: boolean, s: boolean): AeFetchResult {
+    return {
+      kind: "html",
+      status: 200,
+      html: buildPdpHtml(productId, [
+        { name: "XS", inStock: xs },
+        { name: "S", inStock: s },
+        { name: "M", inStock: true },
+      ]),
+    };
+  }
+
+  it("alerts once per size and keeps watching until every target size is found", async () => {
+    const db = createTestDb();
+    const config = twoSizeConfig();
+    const mailer = createRecordingMailer();
+    let current = page(true, false);
+    const tick = (nowMs: number) =>
+      runMonitorTick({
+        db,
+        config,
+        fetchProduct: async () => current,
+        sendEmail: mailer.sendEmail,
+        nowMs,
+      });
+
+    const t1 = 1_700_100_000_000;
+    expect(await tick(t1)).toMatchObject({
+      kind: "checked",
+      outcome: "in_stock",
+      status: "monitoring",
+      notificationState: "sent",
+      matchedSizes: ["XS"],
+    });
+    expect(mailer.sent.map((m) => m.to)).toEqual([
+      "r1@example.com",
+      "r2@example.com",
+      "admin@example.com",
+    ]);
+    for (const msg of mailer.sent) {
+      expect(msg.text).toContain("Restocked sizes: XS");
+      expect(msg.text).not.toContain("XS, S");
+    }
+    const afterFirst = await readMonitorState(db);
+    expect(afterFirst.foundSizes).toEqual(["XS"]);
+    expect(afterFirst.status).toBe("monitoring");
+
+    const snapshot = await getStatusSnapshot(
+      db,
+      { targetSizes: config.targetSizes, checkIntervalSeconds: config.checkIntervalSeconds },
+      t1 + 1_000,
+    );
+    expect(snapshot.available).toBe(true);
+    expect(snapshot.status).toBe("monitoring");
+    expect(snapshot.restockedSizes).toEqual(["XS"]);
+    expect(snapshot.nextCheckAt).toBe(t1 + 300_000);
+
+    const t2 = t1 + 300_000;
+    const second = await tick(t2);
+    expect(second).toMatchObject({
+      kind: "checked",
+      outcome: "out_of_stock",
+      status: "monitoring",
+      notificationState: "not_needed",
+    });
+    if (second.kind !== "checked") throw new Error("expected a check");
+    expect(second.detail).toContain("S (level 2)");
+    expect(second.detail).toContain("already found: XS");
+    expect(second.detail).not.toContain("XS (level");
+    expect(mailer.sent).toHaveLength(3);
+
+    current = page(true, true);
+    const t3 = t2 + 300_000;
+    expect(await tick(t3)).toMatchObject({
+      kind: "checked",
+      outcome: "in_stock",
+      status: "completed",
+      notificationState: "sent",
+      matchedSizes: ["S"],
+    });
+    const secondRound = mailer.sent.slice(3);
+    expect(secondRound.map((m) => m.to)).toEqual([
+      "r1@example.com",
+      "r2@example.com",
+      "admin@example.com",
+    ]);
+    for (const msg of secondRound) {
+      expect(msg.text).toContain("Restocked sizes: S");
+      expect(msg.text).not.toContain("Restocked sizes: XS");
+    }
+
+    const finalState = await readMonitorState(db);
+    expect(finalState.foundSizes).toEqual(["XS", "S"]);
+    expect(await tick(t3 + 300_000)).toEqual({ kind: "skipped", reason: "completed" });
+    expect(mailer.sent).toHaveLength(6);
+
+    const logs = await getCheckLogsPage(db, null, 10);
+    expect(logs.items.map((item) => item.outcome)).toEqual([
+      "in_stock",
+      "out_of_stock",
+      "in_stock",
+    ]);
+    expect(logs.items[0]?.matchedSizes).toEqual(["S"]);
+    expect(logs.items[2]?.detail).toContain("still watching: S");
+  });
+
+  it("completes immediately when every target size restocks at once", async () => {
+    const db = createTestDb();
+    const mailer = createRecordingMailer();
+    const result = await runMonitorTick({
+      db,
+      config: twoSizeConfig(),
+      fetchProduct: async () => page(true, true),
+      sendEmail: mailer.sendEmail,
+      nowMs: 1_700_200_000_000,
+    });
+    expect(result).toMatchObject({ status: "completed", matchedSizes: ["XS", "S"] });
+    expect(mailer.sent).toHaveLength(3);
+  });
+
+  it("returns to monitoring after email retries finish when sizes are still unfound", async () => {
+    const db = createTestDb();
+    const config = twoSizeConfig({ maxNotifyRetries: 3 });
+    let failR2 = true;
+    const mailer = createRecordingMailer((msg) =>
+      msg.to === "r2@example.com" && failR2
+        ? { kind: "failed", error: "SMTP 421" }
+        : { kind: "sent", messageId: `id-${msg.to}` },
+    );
+    let fetchCount = 0;
+    const tick = (nowMs: number) =>
+      runMonitorTick({
+        db,
+        config,
+        fetchProduct: async () => {
+          fetchCount += 1;
+          return page(true, false);
+        },
+        sendEmail: mailer.sendEmail,
+        nowMs,
+      });
+
+    const t1 = 1_700_300_000_000;
+    expect(await tick(t1)).toMatchObject({
+      status: "restocked_retrying",
+      notificationState: "partial",
+      matchedSizes: ["XS"],
+    });
+
+    failR2 = false;
+    expect(await tick(t1 + 300_000)).toMatchObject({
+      kind: "retried_notifications",
+      status: "monitoring",
+      notificationState: "sent",
+    });
+    expect(fetchCount).toBe(1);
+
+    const resumed = await tick(t1 + 600_000);
+    expect(resumed).toMatchObject({ kind: "checked", outcome: "out_of_stock", status: "monitoring" });
+    expect(fetchCount).toBe(2);
+    const restockEmailsTo = mailer.sent
+      .filter((m) => m.subject.includes("BACK IN STOCK"))
+      .map((m) => m.to);
+    expect(restockEmailsTo.filter((to) => to === "r2@example.com")).toHaveLength(2);
+    expect(restockEmailsTo.filter((to) => to === "r1@example.com")).toHaveLength(1);
+  });
+
+  it("migrates an existing database without the found sizes column and reset clears it", async () => {
+    const db = createTestDb();
+    await db.batch(
+      [
+        `CREATE TABLE monitor_state (
+          id INTEGER PRIMARY KEY CHECK (id = 1),
+          status TEXT NOT NULL CHECK (status IN ('monitoring', 'restocked_retrying', 'completed')),
+          monitoring_started_at INTEGER NOT NULL,
+          restocked_at INTEGER,
+          restocked_sizes_json TEXT NOT NULL DEFAULT '[]',
+          recipient_1_sent_at INTEGER,
+          recipient_2_sent_at INTEGER,
+          notify_attempts INTEGER NOT NULL DEFAULT 0,
+          last_checked_at INTEGER,
+          last_success_at INTEGER,
+          consecutive_failures INTEGER NOT NULL DEFAULT 0,
+          outage_alert_sent_at INTEGER,
+          lease_until INTEGER
+        )`,
+        `INSERT INTO monitor_state (id, status, monitoring_started_at, restocked_at, restocked_sizes_json, notify_attempts, consecutive_failures)
+         VALUES (1, 'completed', 1, 2, '["XS"]', 1, 0)`,
+      ],
+      "write",
+    );
+
+    await ensureSchema(db, 10);
+    await ensureSchema(db, 20);
+    const migrated = await readMonitorState(db);
+    expect(migrated.status).toBe("completed");
+    expect(migrated.foundSizes).toEqual(["XS"]);
+
+    await resetMonitorState(db, 30);
+    const reset = await readMonitorState(db);
+    expect(reset.status).toBe("monitoring");
+    expect(reset.foundSizes).toEqual([]);
+  });
+});
